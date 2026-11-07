@@ -32,7 +32,7 @@ exception when raise_exception then
 end $$;
 
 do $$ declare w1 uuid; w2 uuid; r jsonb; n int; v numeric; ok uuid := '00000000-0000-0000-0000-00000000ee01'; me uuid := '00000000-0000-0000-0000-0000000000b1'; begin
-  perform public.close_month('2026-09-01');
+  perform t.close_through('2026-09-01');
   -- brief §11 test 4: each refusal
   perform pg_temp.refused('00000000-0000-0000-0000-0000000000b2', '00000000-0000-0000-0000-00000000ee04', 5000, now(), 'Verify your identity%');
   perform pg_temp.refused(me, '00000000-0000-0000-0000-00000000ee02', 5000, now(), 'This payout method unlocks at%');
@@ -106,7 +106,7 @@ do $$ declare w uuid; begin
   perform public.approve_withdrawal(w, '00000000-0000-0000-0000-0000000000f2');
   begin perform public.pay_withdrawal(w, '00000000-0000-0000-0000-0000000000f2', 'TX999999'); raise exception 'paid before September closed';
   exception when raise_exception then if sqlerrm = 'paid before September closed' then raise; end if;
-    assert sqlerrm like 'Close 2026-09 before paying withdrawals%', sqlerrm; end;
+    assert sqlerrm like 'Close ' || to_char(date_trunc('month', now() at time zone 'Asia/Karachi') - interval '1 month', 'YYYY-MM') || ' before paying withdrawals%', sqlerrm; end;
 end $$;
 
 -- RLS: own rows only, never the encrypted account; no writes; no money functions

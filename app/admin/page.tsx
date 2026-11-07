@@ -13,12 +13,28 @@ type Overview = {
   reconcile: { ok: boolean; at: string; stale: boolean; checks: { name: string; ok: boolean; detail: string }[] } | null;
 };
 
+const ACTION: Record<string, string> = {
+  "profile.create": "New investor signed up", "deposit.credit": "Deposit credited", "deposit.failed": "Deposit failed", "deposit.expired": "Deposit expired",
+  "deposit.bank_confirm_1": "Bank transfer: 1st confirmation", "deposit.bank_confirm_2": "Bank transfer: 2nd confirmation",
+  "withdrawal.request": "Withdrawal requested", "withdrawal.approve": "Withdrawal approved", "withdrawal.reject": "Withdrawal rejected", "withdrawal.paid": "Withdrawal paid",
+  "withdrawal.cancel": "Withdrawal cancelled", "kyc.submit": "Identity check submitted", "kyc.approve": "Identity verified", "kyc.reject": "Identity rejected", "kyc.verified": "Identity verified", "kyc.rejected": "Identity rejected",
+  "month.close": "Month closed", "affiliate.void": "Commission voided", "affiliate.code": "Invite code changed",
+};
+
 export default async function AdminOverview({ searchParams }: { searchParams: Promise<{ done?: string; error?: string }> }) {
   const staff = await requireStaffPage();
   const { done, error } = await searchParams;
-  const { data, error: e } = await createAdminClient().rpc("admin_overview");
+  const a = createAdminClient();
+  const [{ data, error: e }, { data: tData }, { data: activity }] = await Promise.all([
+    a.rpc("admin_overview"),
+    a.rpc("admin_traffic", { p_days: 7 }),
+    a.from("audit_log").select("action, actor_role, at, after")
+      .or("action.like.deposit.%,action.like.withdrawal.%,action.like.kyc.%,action.eq.profile.create,action.eq.month.close,action.like.affiliate.%")
+      .order("at", { ascending: false }).limit(12),
+  ]);
   if (e || !data) throw new Error(`overview failed: ${e?.message}`);
   const o = data as Overview;
+  const tr = tData as { visitors: number; views: number; signups: number; depositors: number; sources: { source: string; visitors: number; signups: number }[] } | null;
   const r = o.reconcile;
   const stale = !r || r.stale;
 
@@ -68,6 +84,33 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
           </>
         )}
       </Card>
+
+      <div className="grid gap-6 md:grid-cols-2">
+        <Card>
+          <div className="mb-3 flex items-center justify-between"><h2 className="font-semibold">Traffic, last 7 days</h2><Link href="/admin/traffic" className="text-sm text-[#3FD8E8] hover:underline">Full report →</Link></div>
+          {!tr ? <p className="text-sm text-slate-400">Run the latest database update to see traffic.</p> : (
+            <>
+              <p className="mb-3 text-sm text-slate-300">{tr.visitors.toLocaleString("en-US")} visitors · {tr.signups} sign-ups · {tr.depositors} made a deposit</p>
+              <ul className="space-y-1 text-sm">
+                {tr.sources.slice(0, 6).map((s) => (
+                  <li key={s.source} className="flex justify-between gap-2"><span>{s.source}</span><span className="tabular-nums text-slate-400">{s.visitors} visitors · {s.signups} sign-ups</span></li>
+                ))}
+                {!tr.sources.length && <li className="text-slate-400">No visits yet.</li>}
+              </ul>
+            </>
+          )}
+        </Card>
+        <Card>
+          <div className="mb-3 flex items-center justify-between"><h2 className="font-semibold">Latest activity</h2>{(staff.role === "owner" || staff.role === "compliance") && <Link href="/admin/audit" className="text-sm text-[#3FD8E8] hover:underline">Audit log →</Link>}</div>
+          {!activity?.length ? <p className="text-sm text-slate-400">Nothing yet.</p> : (
+            <ul className="space-y-1 text-sm">
+              {activity.map((x, i) => (
+                <li key={i} className="flex justify-between gap-2"><span>{ACTION[x.action] ?? x.action}</span><span className="shrink-0 text-slate-400">{when(x.at)}</span></li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      </div>
 
       {o.demo_present && (
         <Card className="border-[#FFC75C]/30">

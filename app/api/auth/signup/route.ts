@@ -1,4 +1,5 @@
 import { REF_COOKIE } from "@/lib/affiliate";
+import { SOURCE_COOKIE } from "@/lib/traffic";
 import { isLive } from "@/lib/backend";
 import { authMessage, TOO_MANY_CODES } from "@/lib/auth-errors";
 import { clientIp, fail, readJson } from "@/lib/request";
@@ -57,5 +58,14 @@ export async function POST(req: Request) {
     },
   });
   if (error) return fail(authMessage(error), error.status === 429 ? 429 : 400, "phone");
+
+  // Credit the sign-up to where the visitor first came from (for the staff traffic report).
+  let src: { s?: unknown; m?: unknown; c?: unknown } = {};
+  try { src = JSON.parse((await cookies()).get(SOURCE_COOKIE)?.value ?? "{}"); } catch {}
+  const t = (v: unknown, n: number) => (typeof v === "string" && v ? v.slice(0, n) : null);
+  const { error: aErr } = await admin.from("profiles")
+    .update({ signup_source: t(src.s, 40) ?? (ref ? "Invite link" : "Direct"), signup_medium: t(src.m, 20) ?? (ref ? "invite" : "direct"), signup_campaign: t(src.c, 80) })
+    .eq("phone", phone);
+  if (aErr && !/signup_/.test(aErr.message)) console.error("signup source save failed", aErr.message);
   return Response.json({ ok: true });
 }

@@ -154,7 +154,7 @@ insert into public.ledger_entries (user_id, type, amount, ym, idempotency_key) v
 insert into public.payout_methods (id, user_id, type, account_enc, account_hint, account_hash, title, title_verified, ready_at)
   values ('00000000-0000-0000-0000-00000000ee22', '00000000-0000-0000-0000-0000000000c7', 'jazz', 'x', 'x', 'h22', 'Hina Shah', true, now() - interval '2 days');
 do $$ declare w uuid; v numeric; begin
-  perform public.close_month('2026-09-01');
+  perform t.close_through('2026-09-01');
   w := public.request_withdrawal('00000000-0000-0000-0000-0000000000c7', '00000000-0000-0000-0000-00000000ee22', 2000, now());
   perform public.approve_withdrawal(w, '00000000-0000-0000-0000-0000000000f1');
   perform public.pay_withdrawal(w, '00000000-0000-0000-0000-0000000000f1', 'TXAFF001');

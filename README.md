@@ -141,6 +141,17 @@ returns taken from the bundled records. This keeps the shared demo link working 
 - Public policies: Staff → Policies. Factual drafts are provided; publishing is blocked while any
   [BRACKET] is left. Until published, the home page says "Not yet published". Have them reviewed by a lawyer.
 
+## Traffic and SEO
+
+- Staff → Traffic: visitors by platform (Google, Facebook, Instagram, WhatsApp, TikTok, X, invite links,
+  direct, …), sign-ups and deposits credited to the platform that first brought each person, daily
+  charts, devices, countries, pages, campaigns, and a tracked-link maker (utm tags).
+  First-party only: a visitor is a daily hash of IP + browser; one cookie (`c50_src`, 30 days) remembers
+  the first source for sign-up credit. Bots are ignored.
+- SEO: title/description/canonical/Open Graph per page, `robots.txt`, `sitemap.xml`, web manifest, favicon
+  and app icons from the logo, share image `/og.png`, and Organization data (logo) for Google.
+  Main address: `SITE_URL` (default https://www.capital50ai.space).
+
 ## Page delivery (mobile speed)
 
 `scripts/build-assets.mjs` runs before every build: it splits each template into a small HTML shell

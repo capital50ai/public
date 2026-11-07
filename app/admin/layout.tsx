@@ -5,6 +5,7 @@ export const metadata: Metadata = { title: "Capital 50 AI · Staff", robots: { i
 
 const NAV: [string, string][] = [
   ["/admin", "Overview"],
+  ["/admin/traffic", "Traffic"],
   ["/admin/returns", "Returns"],
   ["/admin/users", "Investors"],
   ["/admin/kyc", "Identity checks"],
