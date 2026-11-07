@@ -1,5 +1,7 @@
 import "server-only";
 import { notFound } from "next/navigation";
+import { after } from "next/server";
+import { flushSms } from "@/lib/sms";
 import { requireStaffApi, requireStaffPage, sameOrigin, type Staff } from "@/lib/staff";
 
 export const rs = (n: number | string | null | undefined) =>
@@ -31,6 +33,7 @@ export async function staffAction(
   let q: string;
   try {
     q = `done=${encodeURIComponent(await run(staff, await req.formData()))}`;
+    after(() => flushSms());   // staff decisions (deposits, withdrawals, identity, month close) notify investors
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     console.error("staff action failed", back, msg);

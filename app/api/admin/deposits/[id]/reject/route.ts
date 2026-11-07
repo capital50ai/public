@@ -1,3 +1,5 @@
+import { after } from "next/server";
+import { flushSms } from "@/lib/sms";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireStaffApi, sameOrigin } from "@/lib/staff";
 
@@ -11,5 +13,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (reason.length < 5) return Response.redirect(new URL("/admin/deposits?error=" + encodeURIComponent("Give a reason (5+ characters)."), req.url), 303);
   const { error } = await createAdminClient().rpc("close_deposit", { p_deposit: id, p_status: "failed", p_actor: staff.userId, p_note: reason });
   const q = error ? `error=${encodeURIComponent(error.message)}` : "done=rejected";
+  after(() => flushSms());   // text the investor about this decision
   return Response.redirect(new URL(`/admin/deposits?${q}`, req.url), 303);
 }

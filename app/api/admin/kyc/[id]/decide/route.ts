@@ -1,3 +1,5 @@
+import { after } from "next/server";
+import { flushSms } from "@/lib/sms";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireStaffApi, sameOrigin } from "@/lib/staff";
 
@@ -16,5 +18,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     p_application: id, p_staff: staff.userId, p_approve: approve, p_reason: reason || null,
   });
   if (error) return back("error=" + encodeURIComponent(error.message));
+  after(() => flushSms());   // text the investor about this decision
   return Response.redirect(new URL(`/admin/kyc?done=${approve ? "approved" : "rejected"}`, req.url), 303);
 }

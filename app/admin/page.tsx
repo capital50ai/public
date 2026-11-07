@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireStaffPage } from "@/lib/staff";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { twilioConfig } from "@/lib/sms";
 import { monthLabel, rs, when } from "@/lib/admin";
 import { btnGhost, Card, Flash, Stat, Title } from "./ui";
 
@@ -25,13 +26,15 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
   const staff = await requireStaffPage();
   const { done, error } = await searchParams;
   const a = createAdminClient();
-  const [{ data, error: e }, { data: tData }, { data: activity }] = await Promise.all([
+  const [{ data, error: e }, { data: tData }, { data: activity }, { data: smsQueued }] = await Promise.all([
     a.rpc("admin_overview"),
     a.rpc("admin_traffic", { p_days: 7 }),
     a.from("audit_log").select("action, actor_role, at, after")
       .or("action.like.deposit.%,action.like.withdrawal.%,action.like.kyc.%,action.eq.profile.create,action.eq.month.close,action.like.affiliate.%")
       .order("at", { ascending: false }).limit(12),
+    a.rpc("sms_queued"),
   ]);
+  const smsOn = !!twilioConfig();
   if (e || !data) throw new Error(`overview failed: ${e?.message}`);
   const o = data as Overview;
   const tr = tData as { visitors: number; views: number; signups: number; depositors: number; sources: { source: string; visitors: number; signups: number }[] } | null;
@@ -111,6 +114,19 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
           )}
         </Card>
       </div>
+
+      <Card>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm">
+            <b>SMS alerts:</b>{" "}
+            {smsOn ? <span className="text-[#4BE3C1]">on</span> : <span className="text-slate-400">off until the Twilio settings are added in Vercel</span>}
+            {smsOn && <span className="text-slate-400"> · {Number(smsQueued ?? 0)} waiting</span>}
+          </p>
+          {smsOn && Number(smsQueued ?? 0) > 0 && staff.role !== "support" && (
+            <form method="post" action="/api/admin/sms"><button className={btnGhost}>Send now</button></form>
+          )}
+        </div>
+      </Card>
 
       {o.demo_present && (
         <Card className="border-[#FFC75C]/30">

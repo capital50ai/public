@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { isLive } from "@/lib/backend";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { flushSms } from "@/lib/sms";
 
 // Vercel Cron calls this daily with "Authorization: Bearer $CRON_SECRET" (see vercel.json).
 export async function GET(req: Request) {
@@ -15,5 +16,6 @@ export async function GET(req: Request) {
     return Response.json({ ok: false, error: "run failed" }, { status: 500 });
   }
   if (!(data as { ok: boolean }).ok) console.error("RECONCILIATION MISMATCH", JSON.stringify(data));
-  return Response.json({ ok: (data as { ok: boolean }).ok });
+  const sms = await flushSms(100);   // daily catch-up for anything not texted yet
+  return Response.json({ ok: (data as { ok: boolean }).ok, sms });
 }

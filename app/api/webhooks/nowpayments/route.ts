@@ -1,3 +1,5 @@
+import { after } from "next/server";
+import { flushSms } from "@/lib/sms";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { nowpaymentsConfig } from "@/lib/payments/config";
 import { nowpaymentsVerify } from "@/lib/payments/nowpayments";
@@ -39,5 +41,6 @@ export async function POST(req: Request) {
   } else {
     await log(`noted: ${status}`);
   }
+  after(() => flushSms(10));   // text the investor about a credited / failed deposit
   return Response.json({ ok: true });
 }

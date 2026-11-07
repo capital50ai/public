@@ -957,7 +957,7 @@ function initWallet(){
   $("wAvail").textContent=rs(avail);$("wInv").textContent=rs(invested);$("wAff").textContent=rs2(affTotal);
   $("wRules").innerHTML=[["shield-check",`Identity verified (CNIC) — ${kycOK()?'<span class="pos">done</span>':'<a href="#kyc">not yet</a>'}`],["landmark","Only to accounts in your own name; title is checked against your CNIC"],["clock","New payout methods unlock after 24 hours"],["banknote",`Minimum withdrawal ${rs(MIN_WD)}`],["receipt","Processing time and any withdrawal fee are published before launch"]].map(([i,t])=>`<li>${icon(i)}<span>${t}</span></li>`).join("");
   renderMethods();$("addMethod").onclick=methodSheet;
-  $("stmts").innerHTML=[...ledger].reverse().map(L=>`<div class="stm"><span class="b">${icon("file-text")}</span><div><p>${ymL(L.ym)}</p><small>Closing <span class="m">${rs(L.bal)}</span> · profit <span class="m">${rs(L.profit)}</span></small></div><button class="btn sm" data-month="${L.ym}">${icon("download")}CSV</button></div>`).join("");
+  $("stmts").innerHTML=[...ledger].reverse().map(L=>`<div class="stm"><span class="b">${icon("file-text")}</span><div><p>${ymL(L.ym)}</p><small>Closing <span class="m">${rs(L.bal)}</span> · profit <span class="m">${rs(L.profit)}</span></small></div>${ME?`<span style="display:flex;gap:6px;flex:none"><a class="btn sm" href="/api/statements/${L.ym}.pdf" download>${icon("download")}PDF</a><button class="btn sm" data-month="${L.ym}">CSV</button></span>`:`<button class="btn sm" data-month="${L.ym}">${icon("download")}CSV</button>`}</div>`).join("");
   $$("[data-month]").forEach(b=>b.onclick=()=>statement(b.dataset.month));
   let f="all",n=10;const render=()=>{const list=events.filter(e=>f==="all"||e.t===f||(f==="pr"&&e.t==="ls"));$("tl").innerHTML=list.slice(0,n).map(evRow).join("")||`<p class="label" style="padding:12px 0">Nothing here yet.</p>`;$("tlMore").hidden=list.length<=n};
   $$("#actF button").forEach(b=>b.onclick=()=>{f=b.dataset.f;n=10;$$("#actF button").forEach(x=>x.setAttribute("aria-pressed",x===b));render()});$("tlMore").onclick=()=>{n+=10;render()};render()}
@@ -965,7 +965,7 @@ function statement(ym){const rows=[["Capital 50 AI — account statement"],["Inv
   [...events].filter(e=>e.t!=="pd"&&e.t!=="wd"&&(!ym||e.ym===ym)).sort((a,b)=>a.ym.localeCompare(b.ym)).forEach(e=>rows.push([ymL(e.ym),e.id?B[e.id].name:"Affiliate",{in:"Deposit",out:"Withdrawal",pr:"Profit",ls:"Loss",fe:"Fee",af:"Affiliate commission"}[e.t],e.r??"",Math.round(e.amt*100)/100]));
   const L=ym?ledger.find(x=>x.ym===ym):ledger[ledger.length-1];if(L)rows.push([],["Closing balance","","","",Math.round(L.bal)]);
   dl(`capital50-statement-${ym||"all"}.csv`,csv(rows));toast("Statement downloaded")}
-$$("[data-stmt]").forEach(b=>b.onclick=()=>statement());
+$$("[data-stmt]").forEach(b=>b.onclick=()=>ME?(location.href="/api/statements/all.pdf"):statement());
 
 /* deposit / withdraw sheets */
 const PAY=[["JC","JazzCash"],["EP","Easypaisa"],["BK","Bank transfer"],["₮","USDT (TRC20)"]];

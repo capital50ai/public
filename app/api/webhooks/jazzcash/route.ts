@@ -1,3 +1,5 @@
+import { after } from "next/server";
+import { flushSms } from "@/lib/sms";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { jazzcashConfig } from "@/lib/payments/config";
 import { jazzcashHash, jazzcashVerify } from "@/lib/payments/jazzcash";
@@ -41,5 +43,6 @@ export async function POST(req: Request) {
     await admin.rpc("close_deposit", { p_deposit: dep.id, p_status: "failed", p_actor: null, p_note: `JazzCash ${code}: ${f.pp_ResponseMessage ?? ""}`.slice(0, 200) });
     await log(`failed: ${code}`);
   }
+  after(() => flushSms(10));   // text the investor about a credited / failed deposit
   return reply("000", "IPN received");
 }

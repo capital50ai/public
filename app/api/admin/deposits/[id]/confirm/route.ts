@@ -1,3 +1,5 @@
+import { after } from "next/server";
+import { flushSms } from "@/lib/sms";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireStaffApi, sameOrigin } from "@/lib/staff";
 
@@ -13,5 +15,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   });
   const msg = error ? `error=${encodeURIComponent(error.message)}`
     : `done=${(data as { status: string }).status === "paid" ? "credited" : "first-confirmation"}`;
+  after(() => flushSms());   // text the investor about this decision
   return Response.redirect(new URL(`/admin/deposits?${msg}`, req.url), 303);
 }

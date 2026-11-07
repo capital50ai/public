@@ -6,6 +6,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/p/[page]": ["./templates/dist/**/*"],
+    "/api/statements/[period]": ["./public/icon-192.png"],
   },
   // Styles, scripts and images are content-hashed by scripts/build-assets.mjs, so they never change in place.
   async headers() {

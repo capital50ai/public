@@ -152,6 +152,17 @@ returns taken from the bundled records. This keeps the shared demo link working 
   and app icons from the logo, share image `/og.png`, and Organization data (logo) for Google.
   Main address: `SITE_URL` (default https://www.capital50ai.space).
 
+## Statements and SMS
+
+- PDF statements: `/api/statements/YYYY-MM.pdf` (one month) or `/api/statements/all.pdf`, built on the
+  server from the investor's own ledger: opening, deposits, withdrawals, profit/loss with the month's
+  return, fee and closing per strategy, affiliate earnings, every transaction. Open months are marked provisional.
+- SMS copies of notifications through Twilio (deposits, withdrawals, identity, monthly result, commission,
+  support replies; alert switches respected; never older than 24 hours; no links). Sent right after the
+  event (staff action or payment confirmation), with a daily catch-up and a "Send now" button on the
+  staff Overview. Off until `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_FROM` (or
+  `TWILIO_MESSAGING_SERVICE_SID`) are set in Vercel.
+
 ## Page delivery (mobile speed)
 
 `scripts/build-assets.mjs` runs before every build: it splits each template into a small HTML shell
