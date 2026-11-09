@@ -172,6 +172,8 @@ returns taken from the bundled records. This keeps the shared demo link working 
   current commission terms.
 - Starting posts live in `content/blog/*.md` (seeded as drafts by `npm run gen-blog-seed`; never
   overwritten once in the database).
+- `/records`: every published monthly result per strategy as an HTML table (losing months in red), a summary
+  (months, losing months, best, worst, average), this month's estimate, and Dataset data for search engines.
 - `/llms.txt` (summary + key pages for AI assistants), AI crawlers explicitly allowed in robots.txt,
   guides in the sitemap, and a home-page "at a glance" block. One wording for all of these lives in
   `FACTS` in `lib/seo.ts`. Optional `SOCIAL_LINKS` (comma-separated profile URLs) adds sameAs links.

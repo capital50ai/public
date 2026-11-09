@@ -2,6 +2,9 @@
 title: How to invest in gold online in Pakistan (2026 guide)
 meta_title: How to Invest in Gold Online in Pakistan (2026): 4 Ways Compared
 meta_description: Physical gold, PMEX, gold mutual funds or a managed gold strategy? Costs, minimums and risks of each way to invest in gold in Pakistan.
+status: published
+author_name: Capital 50 AI Research Team
+author_bio: The team that runs Capital 50 AI's six strategies and publishes their monthly records, losing months included.
 ---
 ## What's the easiest way to invest in gold in Pakistan?
 
@@ -35,7 +38,7 @@ SECP-regulated asset management companies offer funds that track gold. You don't
 You put money into a strategy that actively trades gold for you, aiming to profit when prices rise and when they fall.
 
 - **Good:** hands-off; can make money in falling markets; Capital 50 AI starts at Rs 5,000 with a fee only on profit (2.5%).
-- **Watch out:** active trading can lose money even when gold rises. Check the full monthly record, including losing months, and the provider's licensing before you invest. [OWNER: link the Gold AI record and your licence status.]
+- **Watch out:** active trading can lose money even when gold rises. Check the provider's licensing and the full [Gold AI month-by-month record](/records), losing months included, before you invest.
 
 ## Which option is right for me?
 

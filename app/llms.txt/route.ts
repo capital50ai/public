@@ -13,6 +13,8 @@ export async function GET() {
 ## Key facts
 - What it is: ${FACTS.what}
 - Company: ${FACTS.company}
+- Invested so far: ${FACTS.invested}
+- Records: ${FACTS.records} Full table: ${SITE_URL}/records
 - Minimum: ${FACTS.minimum}
 - Fee: ${FACTS.fee}
 - Strategies: ${FACTS.strategies}
@@ -21,6 +23,7 @@ export async function GET() {
 
 ## Key pages
 - [Home: strategies, published monthly records, fees, company and policies](${SITE_URL}/)
+- [Monthly records: every strategy, every month, losing months included](${SITE_URL}/records)
 - [Guides](${SITE_URL}/blog)
 ${posts.map((p) => `- [${p.title}](${SITE_URL}/blog/${p.slug}): ${p.meta_description}`).join("\n")}
 `;

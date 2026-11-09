@@ -11,6 +11,8 @@ export const FACTS = {
     "Investment platform for Pakistan. Members invest PKR (minimum Rs 5,000 per strategy) in one of six AI-run strategies and follow published monthly results. Fee: 2.5% of a month's positive profit; no profit, no fee. Results can be negative.",
   what: "An investment platform for Pakistan: you choose one of six AI-run strategies and follow the published results month by month.",
   company: "Capital 50 AI, registered in Ecuador, registration no. 895897786.",
+  invested: "US$13 million invested in Capital 50 AI's strategies, as reported by Capital 50 AI.",
+  records: "Every strategy's monthly result is published, losing months included.",
   minimum: "Rs 5,000 per strategy.",
   fee: "2.5% of a month's positive profit on each holding. No profit, no fee. No deposit fee.",
   strategies: "Kitchen Money AI (a blend of the other five), Gold AI, Crypto AI, Ecom AI, Satellite AI, Prompts AI.",
@@ -20,8 +22,8 @@ export const FACTS = {
 
 const escHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 export function factsHtml(): string {
-  const rows: [string, string][] = [["What it is", FACTS.what], ["Company", FACTS.company], ["Minimum", FACTS.minimum], ["Fee", FACTS.fee],
-    ["Strategies", FACTS.strategies], ["Withdrawals", FACTS.withdrawals], ["Risk", FACTS.risk]];
+  const rows: [string, string][] = [["What it is", FACTS.what], ["Company", FACTS.company], ["Invested so far", FACTS.invested], ["Minimum", FACTS.minimum],
+    ["Fee", FACTS.fee], ["Strategies", FACTS.strategies], ["Records", FACTS.records], ["Withdrawals", FACTS.withdrawals], ["Risk", FACTS.risk]];
   return `<dl class="facts reveal">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${escHtml(v)}</dd></div>`).join("")}</dl>`;
 }
 

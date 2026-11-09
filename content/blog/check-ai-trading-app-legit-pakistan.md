@@ -2,6 +2,9 @@
 title: How to check if an AI trading app is real in Pakistan (7 checks)
 meta_title: Is That AI Trading App Real? 7 Checks Before You Invest in Pakistan
 meta_description: Fake AI trading apps are spreading on WhatsApp and Facebook. Use these 7 checks to tell a real investment platform from a scam before you send money.
+status: published
+author_name: Capital 50 AI Research Team
+author_bio: The team that runs Capital 50 AI's six strategies and publishes their monthly records, losing months included.
 ---
 ## How do I know if an AI trading app is legit?
 
@@ -34,17 +37,5 @@ Legit platforms verify your identity and pay only to accounts in your name. Requ
 ## 7. Is anyone promising profits?
 
 "Guaranteed", "fixed daily profit", celebrity videos, and pressure in WhatsApp groups are red flags. SECP has warned about AI-generated ads using celebrities' and brokers' faces to pull people into such groups.
-
-## How does Capital 50 AI score on these checks?
-
-| Check | Capital 50 AI |
-|---|---|
-| Licensed for Pakistan | [OWNER: fill honestly. Don't publish this post until this is a real answer] |
-| Company details | Registered in Ecuador, no. 895897786 [OWNER: add registry link] |
-| Monthly results incl. losses | [OWNER: link to records table + auditor once signed] |
-| Who holds funds | [OWNER: who holds client funds] |
-| All fees listed | 2.5% of positive monthly profit, no deposit fee [OWNER: add any withdrawal fee] |
-| Own-name withdrawals only | Yes, after CNIC and selfie verification |
-| Profit promises | None: results can be negative |
 
 Read next: [What is Capital 50 AI? Fees, strategies and risks](/blog/what-is-capital-50-ai).

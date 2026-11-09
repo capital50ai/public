@@ -8,8 +8,8 @@ const PRIVATE = ["/admin", "/api/", "/dashboard.html", "/p/", "/r/"];
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
-      { userAgent: "*", allow: ["/", "/auth.html", "/assets/", "/blog", "/llms.txt"], disallow: PRIVATE },
-      { userAgent: AI_BOTS, allow: ["/", "/blog", "/llms.txt"], disallow: PRIVATE },
+      { userAgent: "*", allow: ["/", "/auth.html", "/assets/", "/blog", "/records", "/llms.txt"], disallow: PRIVATE },
+      { userAgent: AI_BOTS, allow: ["/", "/blog", "/records", "/llms.txt"], disallow: PRIVATE },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
     host: SITE_URL,
