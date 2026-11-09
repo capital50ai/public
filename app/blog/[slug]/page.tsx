@@ -42,7 +42,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
       { "@type": "Article", headline: p.title, description: p.meta_description, url, mainEntityOfPage: url, image: `${SITE_URL}/og.png`,
         datePublished: p.published_at, dateModified: p.content_updated_at ?? p.published_at,
         author: { "@type": "Person", name: p.author_name, description: p.author_bio },
-        publisher: { "@id": `${SITE_URL}/#org`, "@type": "Organization", name: "Capital 50 AI", logo: `${SITE_URL}/icon-512.png` } },
+        publisher: { "@id": `${SITE_URL}/#org`, "@type": "Organization", name: "Capital 50 AI", logo: `${SITE_URL}/logo.png` } },
       ...(faq.length ? [{ "@type": "FAQPage", mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }] : []),
       { "@type": "BreadcrumbList", itemListElement: [
         { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },

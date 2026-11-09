@@ -49,10 +49,13 @@ export function seoHead(page: PageName): string {
   const org = {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "Organization", "@id": `${SITE_URL}/#org`, name: "Capital 50 AI", url: `${SITE_URL}/`, logo: `${SITE_URL}/icon-512.png`,
+      { "@type": "Organization", "@id": `${SITE_URL}/#org`, name: "Capital 50 AI", alternateName: "Capital 50", url: `${SITE_URL}/`,
+        logo: { "@type": "ImageObject", "@id": `${SITE_URL}/#logo`, url: `${SITE_URL}/logo.png`, contentUrl: `${SITE_URL}/logo.png`, width: 600, height: 600, caption: "Capital 50 AI" },
+        image: { "@id": `${SITE_URL}/#logo` },
         description: FACTS.summary, identifier: "Ecuador company registration 895897786",
         ...(SOCIAL.length ? { sameAs: SOCIAL } : {}) },
-      { "@type": "WebSite", "@id": `${SITE_URL}/#site`, name: "Capital 50 AI", url: `${SITE_URL}/`, publisher: { "@id": `${SITE_URL}/#org` } },
+      { "@type": "WebSite", "@id": `${SITE_URL}/#site`, name: "Capital 50 AI", alternateName: ["Capital 50", "Capital50 AI"], url: `${SITE_URL}/`,
+        publisher: { "@id": `${SITE_URL}/#org` } },
     ],
   };
   return [
@@ -61,6 +64,7 @@ export function seoHead(page: PageName): string {
     `<meta name="robots" content="${p.index ? "index,follow,max-image-preview:large" : "noindex,nofollow"}">`,
     `<link rel="canonical" href="${url}">`,
     `<link rel="icon" href="/favicon.ico" sizes="48x48">`,
+    `<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">`,
     `<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">`,
     `<link rel="apple-touch-icon" href="/apple-touch-icon.png">`,
     `<link rel="manifest" href="/manifest.webmanifest">`,
