@@ -4,6 +4,27 @@ import type { PageName } from "@/lib/pages";
 // The public address. www.capital50ai.space is the main one (the bare domain redirects to it).
 export const SITE_URL = (process.env.SITE_URL || "https://www.capital50ai.space").replace(/\/$/, "");
 
+// One wording of the facts, used everywhere (home page block, llms.txt, Organization data): AI assistants
+// repeat whatever is most consistent.
+export const FACTS = {
+  summary:
+    "Investment platform for Pakistan. Members invest PKR (minimum Rs 5,000 per strategy) in one of six AI-run strategies and follow published monthly results. Fee: 2.5% of a month's positive profit; no profit, no fee. Results can be negative.",
+  what: "An investment platform for Pakistan: you choose one of six AI-run strategies and follow the published results month by month.",
+  company: "Capital 50 AI, registered in Ecuador, registration no. 895897786.",
+  minimum: "Rs 5,000 per strategy.",
+  fee: "2.5% of a month's positive profit on each holding. No profit, no fee. No deposit fee.",
+  strategies: "Kitchen Money AI (a blend of the other five), Gold AI, Crypto AI, Ecom AI, Satellite AI, Prompts AI.",
+  withdrawals: "From Rs 1,000, only to a bank or wallet in your own verified name, after CNIC and selfie identity checks.",
+  risk: "You can lose money. Every strategy can have negative months. Past results do not predict future results.",
+};
+
+const escHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+export function factsHtml(): string {
+  const rows: [string, string][] = [["What it is", FACTS.what], ["Company", FACTS.company], ["Minimum", FACTS.minimum], ["Fee", FACTS.fee],
+    ["Strategies", FACTS.strategies], ["Withdrawals", FACTS.withdrawals], ["Risk", FACTS.risk]];
+  return `<dl class="facts reveal">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${escHtml(v)}</dd></div>`).join("")}</dl>`;
+}
+
 const DESCRIPTION =
   "Six AI investment strategies in one app, with every monthly result published, wins and losses. Start from Rs 5,000; a 2.5% fee on profit only. Results can be negative.";
 
@@ -12,6 +33,9 @@ const PAGES: Record<PageName, { title: string; path: string; index: boolean; des
   auth: { title: "Log in or sign up · Capital 50 AI", path: "/auth.html", index: true, description: "Log in to Capital 50 AI or create an account with your Pakistani mobile number." },
   dashboard: { title: "Capital 50 AI · Dashboard", path: "/dashboard.html", index: false, description: DESCRIPTION },
 };
+
+// Official social profiles (comma-separated URLs in SOCIAL_LINKS), so Google and AI assistants link them to the company.
+const SOCIAL = (process.env.SOCIAL_LINKS ?? "").split(",").map((s) => s.trim()).filter((s) => /^https:\/\//.test(s));
 
 const attr = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
@@ -23,7 +47,9 @@ export function seoHead(page: PageName): string {
   const org = {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "Organization", "@id": `${SITE_URL}/#org`, name: "Capital 50 AI", url: `${SITE_URL}/`, logo: `${SITE_URL}/icon-512.png` },
+      { "@type": "Organization", "@id": `${SITE_URL}/#org`, name: "Capital 50 AI", url: `${SITE_URL}/`, logo: `${SITE_URL}/icon-512.png`,
+        description: FACTS.summary, identifier: "Ecuador company registration 895897786",
+        ...(SOCIAL.length ? { sameAs: SOCIAL } : {}) },
       { "@type": "WebSite", "@id": `${SITE_URL}/#site`, name: "Capital 50 AI", url: `${SITE_URL}/`, publisher: { "@id": `${SITE_URL}/#org` } },
     ],
   };

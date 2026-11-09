@@ -163,6 +163,19 @@ returns taken from the bundled records. This keeps the shared demo link working 
   staff Overview. Off until `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_FROM` (or
   `TWILIO_MESSAGING_SERVICE_SID`) are set in Vercel.
 
+## Guides (SEO + AI search)
+
+- `/blog` and `/blog/<slug>`: posts written in Markdown, edited by the owner at Staff → Blog with a live
+  preview. A post can't be published while any `[OWNER: ...]` placeholder is left or without a real author
+  name and bio. Each post carries Article, FAQPage (from question headings) and Breadcrumb data, a visible
+  author and dates ("Updated" only moves when the text changes). `{{affiliate_terms}}` always shows the
+  current commission terms.
+- Starting posts live in `content/blog/*.md` (seeded as drafts by `npm run gen-blog-seed`; never
+  overwritten once in the database).
+- `/llms.txt` (summary + key pages for AI assistants), AI crawlers explicitly allowed in robots.txt,
+  guides in the sitemap, and a home-page "at a glance" block. One wording for all of these lives in
+  `FACTS` in `lib/seo.ts`. Optional `SOCIAL_LINKS` (comma-separated profile URLs) adds sameAs links.
+
 ## Page delivery (mobile speed)
 
 `scripts/build-assets.mjs` runs before every build: it splits each template into a small HTML shell

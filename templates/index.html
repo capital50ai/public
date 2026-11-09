@@ -814,6 +814,14 @@ html.lite .pflow svg .run{animation:none}
 .login-link{margin-left:auto;margin-right:10px;font-weight:600;font-size:14px;color:var(--fg);text-decoration:none;padding:8px 6px}
 .login-link:hover{color:var(--teal-text)}
 @media (min-width:960px){.login-link{margin-left:0}}
+/* at-a-glance facts: one wording used everywhere (also llms.txt and search data) */
+.facts{position:relative;z-index:1;display:grid;gap:0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--card);margin:0}
+.facts>div{display:grid;grid-template-columns:1fr;gap:2px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.facts>div:last-child{border-bottom:0}
+.facts dt{font-weight:600;font-size:14px;color:var(--muted)}
+.facts dd{margin:0;font-size:15px;color:var(--fg)}
+@media (min-width:720px){.facts>div{grid-template-columns:180px 1fr;gap:16px}}
+.facts-more{margin-top:var(--s2);color:var(--muted);font-size:14px}.facts-more a{color:var(--teal-text)}
 /* header on phones: everything on one line, "Log in" is a proper button */
 header .logo b,.login-link,header .btn-invest{white-space:nowrap}
 .login-link{display:inline-flex;align-items:center;height:40px;padding:0 16px;border:1px solid var(--line-2);border-radius:999px;background:#fff;transition:border-color .15s,color .15s}
@@ -966,6 +974,14 @@ header .logo b,.login-link,header .btn-invest{white-space:nowrap}
     </div>
   </section>
 
+  <section id="facts" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head reveal"><span class="eyebrow" data-enc>At a glance</span><h2>Capital 50 AI in <span class="it">seven lines.</span></h2></div>
+      __C50_FACTS__
+      <p class="facts-more">More detail in our <a href="/blog">guides</a>.</p>
+    </div>
+  </section>
+
   <section id="faq" style="padding-top:0">
     <div class="wrap">
       <div class="sec-head reveal"><span class="eyebrow" data-enc>Questions</span><h2>Simple <span class="it">answers.</span></h2></div>
@@ -1000,7 +1016,7 @@ header .logo b,.login-link,header .btn-invest{white-space:nowrap}
 
 <footer>
   <div class="wrap">
-    <div><div class="logo"><span class="lg"></span><b>Capital 50 <i>AI</i></b></div><p>Registered in Ecuador · Reg. no. 895897786</p><p>© 2026 Capital 50 AI</p></div>
+    <div><div class="logo"><span class="lg"></span><b>Capital 50 <i>AI</i></b></div><p>Registered in Ecuador · Reg. no. 895897786</p><p><a href="/blog" style="color:inherit">Guides</a></p><p>© 2026 Capital 50 AI</p></div>
     <nav class="flinks" aria-label="Company and policies" id="flinks"></nav>
   </div>
 </footer>

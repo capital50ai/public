@@ -10,7 +10,7 @@ import { methodToClient } from "@/lib/payouts";
 import { affiliateCopy, type AffiliateRates } from "@/lib/affiliate";
 import { TICKET_COLS, ticketToClient } from "@/lib/tickets";
 import { publishedPolicies } from "@/lib/policies";
-import { seoHead } from "@/lib/seo";
+import { factsHtml, seoHead } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -152,7 +152,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ page: st
 
   // The home page also gets the policy texts the owner has published.
   const pageReal = name === "index" ? scriptJson({ ...realData, policies: await publishedPolicies() }) : real;
-  let html = await render(name, { __C50_REAL__: pageReal, __C50_SEO__: seoHead(name) });
+  let html = await render(name, { __C50_REAL__: pageReal, __C50_SEO__: seoHead(name), __C50_FACTS__: factsHtml() });
   if (name === "auth" && isLive()) html = html.split(PREVIEW_NOTE).join(liveNote());
   return new Response(html, {
     headers: { ...HTML, "cache-control": "public, max-age=0, s-maxage=300, stale-while-revalidate=86400" },

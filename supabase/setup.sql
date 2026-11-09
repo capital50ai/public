@@ -2605,6 +2605,230 @@ revoke execute on function public.claim_sms_batch(int), public.sms_result(uuid, 
 grant execute on function public.claim_sms_batch(int), public.sms_result(uuid, text), public.sms_queued() to service_role;
 
 
+-- ======================================================== 0013_blog.sql
+-- Capital 50 AI — blog / guides (SEO + AI-search). Safe to re-run.
+-- Posts are written in Markdown and edited by the owner at /admin/blog. A post can't be published
+-- while any [OWNER: ...] placeholder is left, and needs a real author name and bio.
+
+create table if not exists public.blog_posts (
+  slug             text primary key check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$' and length(slug) <= 80),
+  title            text not null check (length(title) between 5 and 120),
+  meta_title       text not null check (length(meta_title) between 5 and 70),
+  meta_description text not null check (length(meta_description) between 20 and 170),
+  body             text not null default '',
+  author_name      text not null default '',
+  author_bio       text not null default '',
+  status           text not null default 'draft' check (status in ('draft', 'published')),
+  published_at     timestamptz,
+  content_updated_at timestamptz,          -- shown as "Updated"; only moves when the text changes
+  created_at       timestamptz not null default now(),
+  updated_at       timestamptz not null default now()
+);
+drop trigger if exists blog_posts_updated on public.blog_posts;
+create trigger blog_posts_updated before update on public.blog_posts for each row execute function public.set_updated_at();
+
+alter table public.blog_posts enable row level security;
+drop policy if exists blog_posts_public on public.blog_posts;
+create policy blog_posts_public on public.blog_posts for select to anon, authenticated using (status = 'published');
+revoke insert, update, delete on public.blog_posts from anon, authenticated;
+
+create or replace function public.save_blog_post(p_staff uuid, p_slug text, p_title text, p_meta_title text, p_meta_description text,
+                                                 p_body text, p_author_name text, p_author_bio text, p_publish boolean) returns text
+language plpgsql security definer set search_path = public as $$
+declare
+  v_old blog_posts%rowtype;
+  v_all text := concat_ws(' ', p_title, p_meta_title, p_meta_description, p_body, p_author_name, p_author_bio);
+begin
+  perform require_staff(p_staff, array['owner']::staff_role[]);
+  if length(coalesce(p_body, '')) > 60000 then raise exception 'The post is too long (60,000 characters max)'; end if;
+  if p_publish then
+    if v_all ~ '\[OWNER' then raise exception 'Fill in every [OWNER: ...] placeholder before publishing'; end if;
+    if length(trim(coalesce(p_author_name, ''))) < 3 or length(trim(coalesce(p_author_bio, ''))) < 20 then
+      raise exception 'Add the author''s name and a short real bio before publishing';
+    end if;
+    if length(trim(coalesce(p_body, ''))) < 300 then raise exception 'The post is too short to publish'; end if;
+  end if;
+  select * into v_old from blog_posts where slug = p_slug for update;
+  insert into blog_posts (slug, title, meta_title, meta_description, body, author_name, author_bio, status, published_at, content_updated_at)
+  values (p_slug, trim(p_title), trim(p_meta_title), trim(p_meta_description), trim(p_body), trim(p_author_name), trim(p_author_bio),
+          case when p_publish then 'published' else 'draft' end, case when p_publish then now() end, now())
+  on conflict (slug) do update set
+    title = excluded.title, meta_title = excluded.meta_title, meta_description = excluded.meta_description, body = excluded.body,
+    author_name = excluded.author_name, author_bio = excluded.author_bio, status = excluded.status,
+    published_at = case when p_publish then coalesce(blog_posts.published_at, now()) else blog_posts.published_at end,
+    content_updated_at = case when blog_posts.body is distinct from excluded.body or blog_posts.title is distinct from excluded.title
+                              then now() else blog_posts.content_updated_at end;
+  insert into audit_log (actor_id, actor_role, action, entity, entity_id, before, after)
+  values (p_staff, 'owner', 'blog.' || case when p_publish then 'publish' else 'save' end, 'blog_posts', p_slug,
+          case when v_old.slug is not null then jsonb_build_object('status', v_old.status, 'length', length(v_old.body)) end,
+          jsonb_build_object('status', case when p_publish then 'published' else 'draft' end, 'length', length(trim(p_body))));
+  return case when p_publish then 'published' else 'draft' end;
+end $$;
+
+revoke execute on function public.save_blog_post(uuid, text, text, text, text, text, text, text, boolean) from public, anon, authenticated;
+grant execute on function public.save_blog_post(uuid, text, text, text, text, text, text, text, boolean) to service_role;
+
+
+-- ======================================================== 0014_blog_seed.sql
+-- Generated by scripts/gen-blog-seed.mjs from content/blog. Drafts; existing posts are left alone.
+insert into public.blog_posts (slug, title, meta_title, meta_description, body, author_name, author_bio) values
+  ($md$check-ai-trading-app-legit-pakistan$md$, $md$How to check if an AI trading app is real in Pakistan (7 checks)$md$, $md$Is That AI Trading App Real? 7 Checks Before You Invest in Pakistan$md$, $md$Fake AI trading apps are spreading on WhatsApp and Facebook. Use these 7 checks to tell a real investment platform from a scam before you send money.$md$, $md$## How do I know if an AI trading app is legit?
+
+Check seven things before sending money: who owns the app, whether it is licensed where you live, whether results are published month by month including losses, who holds your money, what every fee is, whether withdrawals go only to your own account, and whether anyone is promising fixed profits. If any check fails, don't invest.
+
+## 1. Is it licensed to serve Pakistanis?
+
+Ask which regulator authorises it to take your money. In Pakistan, securities and commodities trading must go through SECP-licensed brokers, listed on the PSX and PMEX websites. SECP regularly names unlicensed apps and reports them to Google, PTA and law enforcement. Search the app's name with "SECP" before you invest.
+
+## 2. Is there a real company behind it?
+
+Look for the company's legal name, registration number, country, and a link to a public registry. No company details means no one to hold responsible.
+
+## 3. Are the results published, including bad months?
+
+Real strategies have losing months. Ask for a month-by-month table with the source (broker statements, an auditor). Be suspicious of screenshots, only-green dashboards, or "10% every month".
+
+## 4. Who holds your money?
+
+Ask which bank, broker or wallet holds client funds, in whose name, and whether it's separate from company money.
+
+## 5. Are all fees written down?
+
+You should see every fee before you deposit: profit share, deposit, withdrawal, conversion.
+
+## 6. Do withdrawals go only to your own account?
+
+Legit platforms verify your identity and pay only to accounts in your name. Requests to pay a "tax" or "unlock fee" before withdrawing are a classic scam sign.
+
+## 7. Is anyone promising profits?
+
+"Guaranteed", "fixed daily profit", celebrity videos, and pressure in WhatsApp groups are red flags. SECP has warned about AI-generated ads using celebrities' and brokers' faces to pull people into such groups.
+
+## How does Capital 50 AI score on these checks?
+
+| Check | Capital 50 AI |
+|---|---|
+| Licensed for Pakistan | [OWNER: fill honestly. Don't publish this post until this is a real answer] |
+| Company details | Registered in Ecuador, no. 895897786 [OWNER: add registry link] |
+| Monthly results incl. losses | [OWNER: link to records table + auditor once signed] |
+| Who holds funds | [OWNER: who holds client funds] |
+| All fees listed | 2.5% of positive monthly profit, no deposit fee [OWNER: add any withdrawal fee] |
+| Own-name withdrawals only | Yes, after CNIC and selfie verification |
+| Profit promises | None: results can be negative |
+
+Read next: [What is Capital 50 AI? Fees, strategies and risks](/blog/what-is-capital-50-ai).$md$,
+   '[OWNER: author name]', '[OWNER: one-line author bio, e.g. role and years of experience]'),
+  ($md$invest-in-gold-online-pakistan$md$, $md$How to invest in gold online in Pakistan (2026 guide)$md$, $md$How to Invest in Gold Online in Pakistan (2026): 4 Ways Compared$md$, $md$Physical gold, PMEX, gold mutual funds or a managed gold strategy? Costs, minimums and risks of each way to invest in gold in Pakistan.$md$, $md$## What's the easiest way to invest in gold in Pakistan?
+
+There are four main routes: buy physical gold from a jeweller, trade gold through a PMEX-licensed broker, buy a gold mutual fund from an SECP-regulated asset manager, or put money into a managed gold strategy. They differ in cost, minimum amount, how quickly you can sell, and how much risk you take.
+
+## Why do Pakistanis invest in gold?
+
+Gold's rupee price depends on two things: the world gold price in dollars and the PKR/USD rate. When the rupee weakens, gold in rupees usually goes up. That's why many families treat it as protection for their savings.
+
+## Option 1: Physical gold (tola, bars, jewellery)
+
+- **Good:** you hold it yourself; easy to understand.
+- **Watch out:** jewellery making charges, buy-sell spreads, storage and theft risk. Bars and coins usually cost less to resell than jewellery.
+
+## Option 2: Gold through PMEX
+
+The Pakistan Mercantile Exchange is the country's regulated commodity exchange. You open an account with a PMEX-licensed broker and trade gold contracts, including tola gold.
+
+- **Good:** regulated, transparent prices.
+- **Watch out:** futures use leverage, so losses can be large and fast. You make your own trading decisions.
+
+## Option 3: Gold mutual funds
+
+SECP-regulated asset management companies offer funds that track gold. You don't store anything.
+
+- **Good:** regulated, small minimums, professionally managed.
+- **Watch out:** annual management fees; returns roughly follow the gold price, so no outsized gains.
+
+## Option 4: A managed gold strategy (like Capital 50 AI's Gold AI)
+
+You put money into a strategy that actively trades gold for you, aiming to profit when prices rise and when they fall.
+
+- **Good:** hands-off; can make money in falling markets; Capital 50 AI starts at Rs 5,000 with a fee only on profit (2.5%).
+- **Watch out:** active trading can lose money even when gold rises. Check the full monthly record, including losing months, and the provider's licensing before you invest. [OWNER: link the Gold AI record and your licence status.]
+
+## Which option is right for me?
+
+| If you want... | Consider |
+|---|---|
+| Something you can hold | Physical bars or coins |
+| Lowest-cost, regulated tracking of gold's price | Gold mutual fund |
+| To trade gold yourself | PMEX broker |
+| Hands-off active trading | Managed strategy, after checking its record and licence |
+
+Many people mix two: some physical gold for the long term, plus a small amount in a fund or strategy.
+
+## What's the minimum amount to invest in gold online in Pakistan?
+
+It depends on the route. Funds and managed strategies start from a few thousand rupees; physical gold needs at least the price of the smallest bar or coin.
+
+## Is online gold investment legal in Pakistan?
+
+Yes, through regulated routes such as PMEX brokers and SECP-regulated funds. Always check the provider's licence first.
+
+## Can I lose money in gold?
+
+Yes. Gold prices fall too, sometimes for years, and trading products can lose more than the price move.
+
+Read next: [What is Capital 50 AI? Fees, strategies and risks](/blog/what-is-capital-50-ai).$md$,
+   '[OWNER: author name]', '[OWNER: one-line author bio, e.g. role and years of experience]'),
+  ($md$what-is-capital-50-ai$md$, $md$What is Capital 50 AI? Fees, strategies and risks explained$md$, $md$What Is Capital 50 AI? Fees, Strategies & Risks Explained$md$, $md$Capital 50 AI lets you invest from Rs 5,000 in six AI strategies. Here's how it works, what it costs, who runs it and the risks, in plain words.$md$, $md$## What is Capital 50 AI?
+
+Capital 50 AI is an investment platform for Pakistan. You put money into one of six AI-run strategies (gold, crypto, e-commerce brands and others), and you follow the results month by month in your dashboard. The minimum is Rs 5,000 per strategy. The fee is 2.5% of a month's profit, and there's no fee in a month without profit.
+
+## Who runs Capital 50 AI?
+
+Capital 50 AI is a company registered in Ecuador under registration no. 895897786. [OWNER: add registered address, public registry link, directors, and your Pakistan licence or partner details once confirmed.]
+
+## What strategies can I choose?
+
+| Strategy | What it does |
+|---|---|
+| Kitchen Money AI | An equal blend of the other five strategies, for people who don't want to pick one |
+| Gold AI | Trades gold |
+| Crypto AI | Trades crypto |
+| Ecom AI | Invests in e-commerce brands |
+| Satellite AI | [OWNER: one-line description] |
+| Prompts AI | [OWNER: one-line description] |
+
+Each strategy's monthly results are published on the home page, including losing months. [OWNER: link the verified records table once it's live.]
+
+## How much does Capital 50 AI charge?
+
+The only platform fee is **2.5% of a month's positive profit** on each holding. No deposit fee. In a month with zero or negative results, the fee is zero.
+
+*Example:* you hold Rs 10,000 and the strategy makes 10% this month. Profit is Rs 1,000, the fee is Rs 25, and your new balance is Rs 10,975. If the month is −10%, you lose Rs 1,000 and pay no fee.
+
+[OWNER: add withdrawal fees and currency-conversion costs, if any.]
+
+## What's the minimum investment?
+
+Rs 5,000 per strategy. Withdrawals start from Rs 1,000 and go only to a bank or wallet in your own verified name.
+
+## How do I deposit and withdraw?
+
+[OWNER: list only the methods that are actually live (JazzCash, Easypaisa, bank transfer, USDT) and processing times.] Before your first withdrawal you complete identity checks: CNIC, a selfie check and a source-of-funds question.
+
+## Is Capital 50 AI safe? Can I lose money?
+
+Yes, you can lose money. Every strategy can have negative months, and past results don't predict future ones. Only invest money you can afford to lose. Check the full record, including the worst month, before you choose a strategy. [OWNER: add who holds customer funds and whether they're kept separate from company money.]
+
+## Is Capital 50 AI legit?
+
+Don't take our word for it. Check: the company registration above, the published monthly records, who audits them, and [OWNER: your SECP status / licensed partner]. Our guide on [how to check any investment app in Pakistan](/blog/check-ai-trading-app-legit-pakistan) walks through the same checks.
+
+## Does Capital 50 AI have a referral program?
+
+Yes. {{affiliate_terms}}$md$,
+   '[OWNER: author name]', '[OWNER: one-line author bio, e.g. role and years of experience]')
+on conflict (slug) do nothing;
+
+
 -- ======================================================== demo_user.sql
 -- Demo investor account: mobile 300 1234567, password Demo#2026.
 -- Safe to re-run: an existing demo account just gets its password reset.
