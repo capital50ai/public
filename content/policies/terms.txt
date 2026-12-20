@@ -1,0 +1,29 @@
+These terms are an agreement between you and Capital 50 AI, a company registered in Ecuador under registration no. 895897786. By opening an account you accept them. Last updated: 20 December 2026.
+
+1. Your account. You must be at least 18 and give true, current details. One person may hold one account. Keep your password and one-time codes secret: you are responsible for what happens in your account. Tell us at once at suport@capital50ai.space if you think someone else has access.
+
+2. Deposits. Deposits are made in USDT on the TRON network (TRC20), minimum Rs 5,000 per strategy, converted to rupees at the rate shown before you pay. A deposit is added only when our payment processor confirms it on the blockchain. Money deposited during a month starts earning on the 1st of the next month. You are responsible for sending the right coin, on the right network, to the address shown; coins sent wrongly may not be recoverable.
+
+3. Strategies and results. Your money is placed in the strategy you choose. At the end of each month that strategy's published result is applied to your balance, whether it is a profit or a loss. Results are not guaranteed. Past results do not predict future results. You can lose some or all of the money you invest.
+
+4. Fees. The platform fee is 2.5% of a month's positive profit on each holding. There is no fee in a month without profit, and no deposit or withdrawal fee from us. Third parties (crypto networks, banks, wallets) may charge their own fees.
+
+5. Withdrawals. Before your first withdrawal you must verify your identity. We pay only to a bank account, mobile wallet or USDT address in your own verified name. The minimum withdrawal is Rs 1,000. New payout accounts can be used after 24 hours, withdrawals are confirmed with a one-time code, and large withdrawals need two approvals. Withdrawals are paid after the previous month's results are booked. We may delay or hold a withdrawal while we check identity, the source of funds, suspected fraud, or a legal requirement, and we tell you when we do.
+
+6. How your money is held. Investor money is held in a private pooled account controlled by Capital 50 AI, not in an account in your name and not with an independent custodian. Your share is recorded in your account ledger, which cannot be edited. See "Custody of your funds".
+
+7. Affiliate programme. If you invite others, you may earn commission as described in your dashboard. Commission is paid by Capital 50 AI and never taken from members. Self-referrals, duplicate accounts, paid advertising on our name, and promising returns are not allowed and void commission.
+
+8. Not allowed. Using the platform for fraud, money laundering, or anyone else's money; opening more than one account; giving false information; or trying to interfere with the platform. We may close accounts that do.
+
+9. Freezing and closing accounts. We may freeze or close an account to protect investors, to meet the law, or where these terms are broken. You can ask to close your account at any time from your Profile; you withdraw your balance first. We keep records for 5 years after closure, as the law requires.
+
+10. No advice. Nothing on the platform is investment, tax or legal advice. You decide whether investing is right for you.
+
+11. Our responsibility. We are responsible for running the platform as described in these terms and for keeping an accurate record of your account. We are not responsible for losses caused by a strategy's results, by crypto network delays or failures, by coins sent to the wrong address or network, or by someone using your password or codes. Nothing in these terms limits a responsibility that cannot be limited by law.
+
+12. Changes. We may update these terms. For changes that affect you materially, we give at least 14 days' notice in your dashboard or by email before they apply.
+
+13. Complaints and law. If something goes wrong, use our complaints process first (14 days). These terms are governed by the laws of Ecuador, and the courts of Ecuador decide any dispute that is not resolved through the complaints process.
+
+14. Contact. suport@capital50ai.space, or a ticket from your dashboard.

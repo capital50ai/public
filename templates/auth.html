@@ -155,9 +155,9 @@ form{display:grid;gap:14px;margin-top:20px}
       <div class="pane" id="pLogin">
         <h2>Welcome <span class="it">back.</span></h2><p class="lead">Log in to see your balance and monthly results.</p>
         <form id="fLogin" novalidate>
-          <div class="seg" role="group" aria-label="Log in with"><button type="button" aria-pressed="true" data-by="phone">Phone</button><button type="button" aria-pressed="false" data-by="email">Email</button></div>
-          <div class="f" id="lPhoneF"><label for="lPhone">Mobile number</label><div class="in"><span class="pre">+92</span><input id="lPhone" inputmode="numeric" autocomplete="tel-national" placeholder="3XX XXXXXXX" maxlength="12"></div><span class="err"></span></div>
-          <div class="f" id="lEmailF" hidden><label for="lEmail">Email</label><div class="in"><input id="lEmail" type="email" autocomplete="email" placeholder="you@example.com"></div><span class="err"></span></div>
+          <div class="seg" role="group" aria-label="Log in with"><button type="button" aria-pressed="true" data-by="email">Email</button><button type="button" aria-pressed="false" data-by="phone">Phone</button></div>
+          <div class="f" id="lPhoneF" hidden><label for="lPhone">Mobile number</label><div class="in"><span class="pre">+92</span><input id="lPhone" inputmode="numeric" autocomplete="tel-national" placeholder="3XX XXXXXXX" maxlength="12"></div><span class="err"></span></div>
+          <div class="f" id="lEmailF"><label for="lEmail">Email</label><div class="in"><input id="lEmail" type="email" autocomplete="email" placeholder="you@example.com"></div><span class="err"></span></div>
           <div class="f"><label for="lPass">Password</label><div class="in"><input id="lPass" type="password" autocomplete="current-password" placeholder="Your password"><button type="button" class="eye" aria-label="Show password" data-eye="lPass"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /> <circle cx="12" cy="12" r="3" /></svg></button></div><span class="err"></span></div>
           <div class="row"><label class="chk" style="align-items:center"><input type="checkbox" id="lRem" checked>Keep me logged in</label><button type="button" class="link" id="toForgot">Forgot password?</button></div>
           <button class="go" type="submit">Log in<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></button>
@@ -168,9 +168,9 @@ form{display:grid;gap:14px;margin-top:20px}
 
       <!-- FORGOT -->
       <div class="pane" id="pForgot" hidden>
-        <h2>Reset <span class="it">password.</span></h2><p class="lead">Enter your mobile number. We'll send a 6-digit code.</p>
+        <h2>Reset <span class="it">password.</span></h2><p class="lead">Enter your account email. We'll send a 6-digit code.</p>
         <form id="fForgot" novalidate>
-          <div class="f"><label for="fPhone">Mobile number</label><div class="in"><span class="pre">+92</span><input id="fPhone" inputmode="numeric" autocomplete="tel-national" placeholder="3XX XXXXXXX" maxlength="12"></div><span class="err"></span></div>
+          <div class="f"><label for="fEmail">Email</label><div class="in"><input id="fEmail" type="email" autocomplete="email" placeholder="you@example.com"></div><span class="err"></span></div>
           <button class="go" type="submit">Send code<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg></button>
           <button type="button" class="link" data-back style="justify-self:center">Back to log in</button>
         </form>
@@ -182,7 +182,6 @@ form{display:grid;gap:14px;margin-top:20px}
         <div class="steps" aria-hidden="true"><i class="on"></i><i id="st2"></i><i id="st3"></i></div>
         <form id="fSignup" novalidate>
           <div class="f"><label for="sName">Full name</label><div class="in"><input id="sName" autocomplete="name" placeholder="As on your CNIC"></div><span class="err"></span></div>
-          <div class="f"><label for="sPhone">Mobile number</label><div class="in"><span class="pre">+92</span><input id="sPhone" inputmode="numeric" autocomplete="tel-national" placeholder="3XX XXXXXXX" maxlength="12"></div><span class="err"></span></div>
           <div class="f"><label for="sEmail">Email</label><div class="in"><input id="sEmail" type="email" autocomplete="email" placeholder="you@example.com"></div><span class="err"></span></div>
           <div class="f"><label for="sPass">Create password</label><div class="in"><input id="sPass" type="password" autocomplete="new-password" placeholder="At least 8 characters"><button type="button" class="eye" aria-label="Show password" data-eye="sPass"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /> <circle cx="12" cy="12" r="3" /></svg></button></div>
             <div class="meter" id="meter" data-s="0"><i></i><i></i><i></i><i></i></div>
@@ -195,7 +194,7 @@ form{display:grid;gap:14px;margin-top:20px}
 
       <!-- OTP -->
       <div class="pane" id="pOtp" hidden>
-        <h2>Verify your <span class="it">number.</span></h2><p class="lead">Enter the 6-digit code sent to <b id="otpTo" style="color:var(--fg)"></b></p>
+        <h2>Enter your <span class="it">code.</span></h2><p class="lead">Enter the 6-digit code sent to <b id="otpTo" style="color:var(--fg)"></b>. Check your spam folder if it isn't in your inbox.</p>
         <div class="steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i id="st3b"></i></div>
         <form id="fOtp" novalidate>
           <div class="otp" id="otp"></div><span class="err" id="otpErr"></span>
@@ -248,14 +247,14 @@ document.querySelectorAll("[data-eye]").forEach(b=>b.onclick=()=>{const i=$(b.da
 
 /* phone formatting: 3XX XXXXXXX (Pakistan mobile) */
 const fmtPhone=v=>{v=v.replace(/\D/g,"").replace(/^92/,"").replace(/^0/,"").slice(0,10);return v.length>3?v.slice(0,3)+" "+v.slice(3):v};
-["lPhone","fPhone","sPhone"].forEach(id=>$(id).addEventListener("input",e=>{e.target.value=fmtPhone(e.target.value)}));
+["lPhone"].forEach(id=>$(id).addEventListener("input",e=>{e.target.value=fmtPhone(e.target.value)}));
 const phoneOk=v=>/^3\d{9}$/.test(v.replace(/\s/g,""));
 const emailOk=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
 function setErr(input,msg){const f=input.closest(".f"),box=input.closest(".in");if(box)box.classList.toggle("bad",!!msg);if(f)f.querySelector(".err").textContent=msg||"";return !msg}
 document.querySelectorAll(".in input").forEach(i=>i.addEventListener("input",()=>setErr(i,"")));
 
 /* login: phone / email toggle */
-let by="phone";document.querySelectorAll("[data-by]").forEach(b=>b.onclick=()=>{by=b.dataset.by;document.querySelectorAll("[data-by]").forEach(x=>x.setAttribute("aria-pressed",x===b));$("lPhoneF").hidden=by!=="phone";$("lEmailF").hidden=by!=="email"});
+let by="email";document.querySelectorAll("[data-by]").forEach(b=>b.onclick=()=>{by=b.dataset.by;document.querySelectorAll("[data-by]").forEach(x=>x.setAttribute("aria-pressed",x===b));$("lPhoneF").hidden=by!=="phone";$("lEmailF").hidden=by!=="email"});
 
 /* password strength */
 function strength(p){const r={len:p.length>=8,up:/[A-Z]/.test(p),num:/\d/.test(p),sym:/[^A-Za-z0-9]/.test(p)};return{r,s:p?Object.values(r).filter(Boolean).length:0}}
@@ -267,7 +266,7 @@ const save=(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}};
 /* server calls; {preview:true} means the backend isn't switched on yet, so keep the preview flow */
 const api=async(path,body)=>{try{const r=await fetch(path,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body||{})});const j=await r.json().catch(()=>({}));return r.ok?{ok:true,...j}:{ok:false,error:j.error||"Something went wrong. Please try again.",field:j.field}}catch(e){return{ok:false,error:"No connection. Check your internet and try again."}}};
 const digits=v=>v.replace(/\D/g,"");
-let otpPhone="";
+let otpPhone="",otpEmail="";const who=()=>otpEmail?{email:otpEmail}:{phone:otpPhone}; /* where the code went */
 
 $("fLogin").addEventListener("submit",async e=>{e.preventDefault();let ok=true;
   if(by==="phone")ok=setErr($("lPhone"),phoneOk($("lPhone").value)?"":"Enter a Pakistani mobile number, like 300 1234567.")&&ok;
@@ -277,26 +276,25 @@ $("fLogin").addEventListener("submit",async e=>{e.preventDefault();let ok=true;
   const res=await api("/api/auth/login",{by,phone:digits($("lPhone").value),email:$("lEmail").value.trim(),password:$("lPass").value});
   if(res.preview)await wait(700);busy(b,false);
   if(!res.ok){setErr(res.field==="email"?$("lEmail"):res.field==="phone"?$("lPhone"):$("lPass"),res.error);return}
-  if(res.otp){otpPhone=res.phone;flow="login";$("otpTo").textContent=res.to+" (new device)";show("pOtp");startResend();return}
+  if(res.otp){otpPhone=res.phone||"";otpEmail=res.email||"";flow="login";$("otpTo").textContent=res.to+" (new device)";show("pOtp");startResend();return}
   $("doneT").textContent="Welcome back.";show("pDone");await wait(900);location.href="dashboard.html"});
 
-$("fForgot").addEventListener("submit",async e=>{e.preventDefault();if(!setErr($("fPhone"),phoneOk($("fPhone").value)?"":"Enter a Pakistani mobile number."))return;
-  const b=e.submitter||e.target.querySelector(".go");busy(b,true,"Sending…");otpPhone=digits($("fPhone").value);
-  const res=await api("/api/auth/forgot",{phone:otpPhone});busy(b,false);
-  if(!res.ok){setErr($("fPhone"),res.error);return}
-  $("otpTo").textContent="+92 "+$("fPhone").value;flow="reset";show("pOtp");startResend()});
+$("fForgot").addEventListener("submit",async e=>{e.preventDefault();if(!setErr($("fEmail"),emailOk($("fEmail").value)?"":"Enter a valid email address."))return;
+  const b=e.submitter||e.target.querySelector(".go");busy(b,true,"Sending…");otpEmail=$("fEmail").value.trim();otpPhone="";
+  const res=await api("/api/auth/forgot",{email:otpEmail});busy(b,false);
+  if(!res.ok){setErr($("fEmail"),res.error);return}
+  $("otpTo").textContent=otpEmail;flow="reset";show("pOtp");startResend()});
 
 let flow="signup";
 $("fSignup").addEventListener("submit",async e=>{e.preventDefault();let ok=true;const n=$("sName").value.trim();
   ok=setErr($("sName"),n.split(/\s+/).length>=2&&n.length>=4?"":"Enter your full name (first and last).")&&ok;
-  ok=setErr($("sPhone"),phoneOk($("sPhone").value)?"":"Enter a Pakistani mobile number, like 300 1234567.")&&ok;
   ok=setErr($("sEmail"),emailOk($("sEmail").value)?"":"Enter a valid email address.")&&ok;
   ok=setErr($("sPass"),strength($("sPass").value).s>=3?"":"Use 8+ characters with a mix of uppercase, numbers or symbols.")&&ok;
   $("termsErr").textContent=$("sTerms").checked?"":"Please confirm you understand the risks.";ok=ok&&$("sTerms").checked;if(!ok)return;
-  const b=e.submitter||e.target.querySelector(".go");busy(b,true,"Sending code…");otpPhone=digits($("sPhone").value);
-  const res=await api("/api/auth/signup",{name:n,phone:otpPhone,email:$("sEmail").value.trim(),password:$("sPass").value,ref:$("sRef").value,terms:$("sTerms").checked});busy(b,false);
-  if(!res.ok){setErr({name:$("sName"),email:$("sEmail"),password:$("sPass")}[res.field]||$("sPhone"),res.error);return}
-  save("c50name",n.split(/\s+/)[0]);flow="signup";$("otpTo").textContent="+92 "+$("sPhone").value;show("pOtp");startResend()});
+  const b=e.submitter||e.target.querySelector(".go");busy(b,true,"Sending code…");otpEmail=$("sEmail").value.trim();otpPhone="";
+  const res=await api("/api/auth/signup",{name:n,email:otpEmail,password:$("sPass").value,ref:$("sRef").value,terms:$("sTerms").checked});busy(b,false);
+  if(!res.ok){setErr({name:$("sName"),email:$("sEmail"),password:$("sPass")}[res.field]||$("sEmail"),res.error);return}
+  save("c50name",n.split(/\s+/)[0]);flow="signup";$("otpTo").textContent=otpEmail;show("pOtp");startResend()});
 
 /* OTP boxes: auto-advance, backspace, paste */
 const boxes=[...$("otp").children];
@@ -306,13 +304,13 @@ boxes.forEach((b,i)=>{b.addEventListener("input",()=>{b.value=b.value.replace(/\
   b.addEventListener("keydown",e=>{if(e.key==="Backspace"&&!b.value&&boxes[i-1]){boxes[i-1].focus();boxes[i-1].value="";sync()}});
   b.addEventListener("paste",e=>{const d=(e.clipboardData.getData("text")||"").replace(/\D/g,"").slice(0,6);if(!d)return;e.preventDefault();d.split("").forEach((c,k)=>{if(boxes[k])boxes[k].value=c});boxes[Math.min(d.length,5)].focus();sync()})});
 let rt;function startResend(){let s=30;const r=$("resend");r.disabled=true;clearInterval(rt);rt=setInterval(()=>{s--;r.textContent=s>0?`Resend in ${s}s`:"Resend code";if(s<=0){clearInterval(rt);r.disabled=false}},1000);boxes.forEach(b=>b.value="");sync();if(matchMedia("(pointer:fine)").matches)boxes[0].focus()}
-$("resend").onclick=async()=>{const r=$("resend");r.disabled=true;const res=await api("/api/auth/resend",{phone:otpPhone,flow});if(!res.ok){r.disabled=false;$("otpErr").textContent=res.error;return}startResend()};
+$("resend").onclick=async()=>{const r=$("resend");r.disabled=true;const res=await api("/api/auth/resend",{...who(),flow});if(!res.ok){r.disabled=false;$("otpErr").textContent=res.error;return}startResend()};
 $("fNewPass").addEventListener("submit",async e=>{e.preventDefault();if(!setErr($("nPass"),strength($("nPass").value).s>=3?"":"Use 8+ characters with a mix of uppercase, numbers or symbols."))return;
   const b=e.submitter||e.target.querySelector(".go");busy(b,true,"Saving…");const res=await api("/api/auth/password",{password:$("nPass").value});busy(b,false);
   if(!res.ok){setErr($("nPass"),res.error);return}
   $("doneT").textContent="Password updated.";$("doneP").textContent="Taking you to your dashboard…";show("pDone");await wait(900);location.href="dashboard.html"});
 $("fOtp").addEventListener("submit",async e=>{e.preventDefault();if(code().length!==6)return;const b=$("otpGo");busy(b,true,"Verifying…");
-  const res=await api("/api/auth/verify",{phone:otpPhone,code:code(),flow});if(res.preview)await wait(800);busy(b,false);
+  const res=await api("/api/auth/verify",{...who(),code:code(),flow});if(res.preview)await wait(800);busy(b,false);
   if(!res.ok){$("otpErr").textContent=res.error;return}
   if(flow==="reset"&&!res.preview){show("pNewPass");return}
   if(flow==="login"){$("doneT").textContent="Welcome back.";$("doneP").textContent="This device is now trusted. Opening your dashboard…"}

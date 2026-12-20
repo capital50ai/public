@@ -1,0 +1,13 @@
+What we collect: your name, email address and city (and mobile number if you give one); for identity checks, your CNIC details, CNIC photos, a selfie, your occupation, source of funds and income range; your deposits, withdrawals and payout accounts; your support messages; and basic visit information (pages viewed, the site you came from, device type and country).
+
+Why: to run your account, to meet anti-money-laundering rules, to pay you, to answer you, and to understand which channels bring visitors.
+
+How it is protected: identity documents are stored privately and can only be opened by authorised staff through links that expire after 5 minutes. Payout account numbers and nominee CNICs are encrypted. Photos are re-saved to remove location data. Every staff action on your account is logged. Visits are counted without tracking cookies; one first-party cookie remembers which site you first came from, for 30 days.
+
+How long we keep it: identity and transaction records for 5 years after your account closes, as the law requires.
+
+Your rights: download your data at any time (Profile, Download my data), correct your details, or ask us to close your account (Profile, Close account). We do not sell your data.
+
+Service providers that process data for us: Vercel (hosting), Supabase (database and login), NOWPayments (crypto payments) and Twilio (text messages, when used).
+
+Data controller: Capital 50 AI, registered in Ecuador, registration no. 895897786. Contact: suport@capital50ai.space.

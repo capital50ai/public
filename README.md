@@ -178,6 +178,16 @@ returns taken from the bundled records. This keeps the shared demo link working 
   guides in the sitemap, and a home-page "at a glance" block. One wording for all of these lives in
   `FACTS` in `lib/seo.ts`. Optional `SOCIAL_LINKS` (comma-separated profile URLs) adds sameAs links.
 
+## Email sign-up, crypto deposits, published policies
+
+- New accounts sign up with email + password; a 6-digit code is emailed to confirm. One-time codes for
+  withdrawals, payout methods and password changes go by email (SMS for older phone accounts, which can
+  still log in with their number). Email templates for Supabase: `supabase/email-templates/`.
+- Deposits are USDT (TRC20) only through NOWPayments. `DEPOSIT_METHODS` (comma-separated) can bring back
+  `bank` or `jazzcash` later.
+- Public policies come from `content/policies/*.txt` and are published by
+  `npm run gen-policy-seed` → `0016_policies_publish.sql` (a policy the owner already published is kept).
+
 ## Page delivery (mobile speed)
 
 `scripts/build-assets.mjs` runs before every build: it splits each template into a small HTML shell

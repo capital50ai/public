@@ -1,0 +1,7 @@
+Deposits are made in USDT on the TRON network (TRC20) from your dashboard. Choose a strategy and an amount (minimum Rs 5,000). You are shown the USDT amount and the rate before you pay.
+
+Your deposit is added once our payment processor confirms the payment on the blockchain, usually within minutes. Returning from the payment page alone never adds a deposit. Money deposited during a month starts earning on the 1st of the next month.
+
+Send only USDT on TRC20, the exact amount, to the address shown for that payment. Coins sent on another network or to an old address may be lost.
+
+Withdrawals start from Rs 1,000. Before your first withdrawal you verify your identity. Money is only sent to a bank account, mobile wallet or USDT address in your own verified name. A newly added payout account can be used after 24 hours, every withdrawal is confirmed with a one-time code, and large withdrawals need two different approvers. Withdrawals are paid after the previous month's results are booked, and their status shows in your dashboard at every step.

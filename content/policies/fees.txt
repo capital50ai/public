@@ -1,0 +1,11 @@
+Platform fee: 2.5% of a month's positive profit on each holding. In a month with zero or negative results there is no fee.
+
+Example: Rs 10,000 earns 10% in a month. Profit is Rs 1,000, the fee is Rs 25, and the new balance is Rs 10,975. If the month is -10%, you lose Rs 1,000 and pay no fee.
+
+Deposits: no fee from Capital 50 AI. The TRON (TRC20) network and your wallet or exchange may charge their own small transfer fee.
+
+Withdrawals: no fee from Capital 50 AI. Your bank, mobile wallet or the crypto network may charge their own fees.
+
+Conversion: USDT deposits are converted to rupees at the rate shown before you pay. Balances are kept in rupees.
+
+Affiliate commission is paid by Capital 50 AI from its own money and is never taken from a member.

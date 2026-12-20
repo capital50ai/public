@@ -31,6 +31,8 @@ export async function POST(req: Request) {
     update.full_name = name;
   }
   if (typeof body.email === "string" && body.email.trim().toLowerCase() !== (p.email ?? "")) {
+    // For accounts opened with email, the email is the login itself: support changes it after checks.
+    if (!user.phone) return fail("Your email is your login. To change it, open a support ticket.", 400, "pEm");
     const email = normalizeEmail(body.email);
     if (!email) return fail("Enter a valid email address.", 400, "pEm");
     const { data: taken } = await admin.from("profiles").select("user_id").ilike("email", email).neq("user_id", user.id).maybeSingle();

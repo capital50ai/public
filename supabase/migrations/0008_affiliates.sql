@@ -61,7 +61,9 @@ declare
 begin
   if v_ref <> '' then
     select p.id into v_referrer from public.affiliate_codes c join public.profiles p on p.user_id = c.user_id
-     where c.code = v_ref and (p.phone is distinct from v_phone);   -- no self-referral
+     where c.code = v_ref                                            -- no self-referral (same phone or email)
+       and (v_phone is null or p.phone is distinct from v_phone)
+       and (v_email is null or lower(coalesce(p.email, '')) <> v_email);
   end if;
 
   insert into public.profiles (user_id, full_name, phone, email, referral_code, referred_by, referred_at)

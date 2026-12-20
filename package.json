@@ -15,7 +15,8 @@
     "test": "vitest run",
     "prebuild": "node scripts/build-assets.mjs",
     "predev": "node scripts/build-assets.mjs",
-    "gen-blog-seed": "node scripts/gen-blog-seed.mjs"
+    "gen-blog-seed": "node scripts/gen-blog-seed.mjs",
+    "gen-policy-seed": "node scripts/gen-policy-seed.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
