@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireStaffPage } from "@/lib/staff";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { twilioConfig } from "@/lib/sms";
+import { cryptoSetupProblems } from "@/lib/payments/config";
 import { monthLabel, rs, when } from "@/lib/admin";
 import { btnGhost, Card, Flash, Stat, Title } from "./ui";
 
@@ -35,6 +36,7 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
     a.rpc("sms_queued"),
   ]);
   const smsOn = !!twilioConfig();
+  const cryptoProblems = cryptoSetupProblems();
   if (e || !data) throw new Error(`overview failed: ${e?.message}`);
   const o = data as Overview;
   const tr = tData as { visitors: number; views: number; signups: number; depositors: number; sources: { source: string; visitors: number; signups: number }[] } | null;
@@ -114,6 +116,14 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
           )}
         </Card>
       </div>
+
+      <Card>
+        <p className="text-sm">
+          <b>Crypto deposits (USDT):</b>{" "}
+          {cryptoProblems.length ? <span className="text-[#FFC75C]">off: {cryptoProblems.join("; ")}. Fix it in Vercel → Settings → Environment Variables (Production), then redeploy.</span>
+            : <span className="text-[#4BE3C1]">on (live)</span>}
+        </p>
+      </Card>
 
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-3">
