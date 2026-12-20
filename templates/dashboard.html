@@ -979,7 +979,9 @@ async function saveMethod(m){const b=$("mSave");b.disabled=true;const j=await po
 async function startWithdraw(amount,m){if(!m)return toast("Choose a payout method");const b=$("goM");b.disabled=true;const s=await post("/api/withdrawals/otp");b.disabled=false;if(!s.ok)return toast(s.error);
   otpSheet(`Withdraw ${rs(amount)} to ${mask(m.acct)}`,async code=>{toast("Checking…");const j=await post("/api/withdrawals",{amount,method_id:m.id,code});
     if(!j.ok)return toast(j.error);toast("Withdrawal requested. We'll review it shortly.");setTimeout(()=>location.reload(),1600)})}
-const PAYKEY=["jazzcash","easypaisa","bank","usdt"],payOn=i=>!ME||!ME.pay||ME.pay.methods[PAYKEY[i]],payFirst=()=>Math.max(0,PAY.findIndex((_,i)=>payOn(i)));
+const PAYKEY=["jazzcash","easypaisa","bank","usdt"],payOn=i=>!ME||!ME.pay||ME.pay.methods[PAYKEY[i]],
+  payShown=i=>!ME||!ME.pay||!ME.pay.allowed||ME.pay.allowed.includes(PAYKEY[i]), /* crypto only unless the owner allows more */
+  payFirst=()=>{const on=PAY.findIndex((_,i)=>payShown(i)&&payOn(i));return on>=0?on:Math.max(0,PAY.findIndex((_,i)=>payShown(i)))};
 /* live deposits: the server says how to pay; the balance only changes once the payment is confirmed */
 async function startDeposit(amount,into,method){const b=$("goM"),reset=m=>{$("amtErr").textContent=m;b.disabled=false;b.textContent="Continue"};b.disabled=true;b.textContent="Starting…";let j={};
   try{const r=await fetch("/api/deposits",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({amount,strategy:into,method})});j=await r.json().catch(()=>({}));if(!r.ok)return reset(j.error||"Couldn't start the deposit. Try again.")}catch(e){return reset("No connection. Try again.")}
@@ -992,12 +994,12 @@ function bankSheet(j){const a=j.account||{};open(`<h3>Bank transfer</h3>${j.sand
 function moneySheet(kind,into){const dep=kind==="deposit";
   if(!dep&&!kycOK()){open(`<div class="lockd">${img("kyc","art")}<h3>Verify to withdraw</h3><p class="label">Withdrawals unlock after your CNIC is verified. It takes about 3 minutes.</p><a class="btn pri full" href="#kyc" data-x>Start verification</a></div>`);return}
   if(!dep&&!ST.methods.length){open(`<div class="lockd">${img("withdraw","art")}<h3>Add a payout method</h3><p class="label">Add a JazzCash, Easypaisa, bank or USDT account in your own name first.</p><button class="btn pri full" id="goAdd">Add payout method</button></div>`);$("goAdd").onclick=methodSheet;return}
-  open(`<h3>${dep?"Add money":"Withdraw"}</h3><p class="label">${dep?"Minimum Rs 5,000 per strategy. No fee on deposits.":"Available: "+rs(avail)}</p>
+  open(`<h3>${dep?"Add money":"Withdraw"}</h3><p class="label">${dep?(ME&&ME.pay&&ME.pay.allowed&&ME.pay.allowed.join()==="usdt"?"Deposits are paid in USDT (TRC20). Minimum Rs 5,000 per strategy, converted at the rate shown before you pay. No fee on deposits.":"Minimum Rs 5,000 per strategy. No fee on deposits."):"Available: "+rs(avail)}</p>
     <div class="amt"><span>Rs</span><input id="amt" inputmode="numeric" value="${dep?"10,000":""}" placeholder="0" aria-label="Amount"></div>
     <div class="qk">${(dep?[5000,10000,25000,50000,100000]:[.25,.5,1]).map(v=>`<button data-q="${v}">${dep?nf.format(v):v===1?"All":v*100+"%"}</button>`).join("")}</div>
     ${dep?`<label class="label">Into</label><select id="into" class="sel" style="margin:6px 0 4px">${BOTS.map(b=>`<option value="${b.id}" ${b.id===into?"selected":""}>${b.name}</option>`).join("")}</select>`
       :`<label class="label">To</label><select id="to" class="sel" style="margin:6px 0 4px">${ST.methods.map((m,i)=>`<option value="${i}" ${Date.now()<m.readyAt?"disabled":""}>${METHOD_TYPES[m.type].n} · ${esc(mask(m.acct))}${Date.now()<m.readyAt?" (unlocks soon)":""}</option>`).join("")}</select>`}
-    ${dep?`<div class="opts">${PAY.map((m,i)=>`<button class="opt" aria-pressed="${i===payFirst()}" data-mt="${i}" ${payOn(i)?"":"disabled style=\"opacity:.45\""}><span class="b">${m[0]}</span><span>${m[1]}${payOn(i)?"":" · soon"}</span></button>`).join("")}</div>`:""}
+    ${dep?`<div class="opts">${PAY.map((m,i)=>!payShown(i)?"":`<button class="opt" aria-pressed="${i===payFirst()}" data-mt="${i}" ${payOn(i)?"":"disabled style=\"opacity:.45\""}><span class="b">${m[0]}</span><span>${m[1]}${payOn(i)?"":" · soon"}</span></button>`).join("")}</div>`:""}
     <div class="sum" id="sum"></div><span class="err" id="amtErr"></span>
     <button class="btn pri full" id="goM" style="height:50px">${dep?"Continue":"Review withdrawal"}</button>
     ${ME&&dep?`<p class="fine" style="text-align:center">${ME.pay&&ME.pay.mode==="sandbox"?"Test mode: payments use test accounts only. ":""}Added once your payment is confirmed. Money paid this month starts earning on the 1st of next month.</p>`:`<p class="fine" style="text-align:center">Deposits and withdrawals open at launch. Timing and any transfer fees are published first.</p>`}`);

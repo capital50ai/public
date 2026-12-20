@@ -16,6 +16,7 @@ export async function GET() {
 - Invested so far: ${FACTS.invested}
 - Records: ${FACTS.records} Full table: ${SITE_URL}/records
 - Minimum: ${FACTS.minimum}
+- Deposits: ${FACTS.deposits}
 - Fee: ${FACTS.fee}
 - Strategies: ${FACTS.strategies}
 - Withdrawals: ${FACTS.withdrawals}

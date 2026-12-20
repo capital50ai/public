@@ -4,7 +4,7 @@ import { PAGES, render, scriptJson, type PageName } from "@/lib/pages";
 import { createClient } from "@/lib/supabase/server";
 import { buildAccount, type LedgerRow } from "@/lib/account";
 import { kycState } from "@/lib/kyc-server";
-import { jazzcashConfig, nowpaymentsConfig, paymentsMode } from "@/lib/payments/config";
+import { depositMethodsAllowed, jazzcashConfig, nowpaymentsConfig, paymentsMode } from "@/lib/payments/config";
 import { bankAccount } from "@/lib/payments/deposits";
 import { methodToClient } from "@/lib/payouts";
 import { affiliateCopy, type AffiliateRates } from "@/lib/affiliate";
@@ -17,9 +17,8 @@ export const dynamic = "force-dynamic";
 const PREVIEW_NOTE =
   '<b style="color:var(--fg)">Preview.</b> Accounts open at launch. Nothing you type here leaves this device; continuing opens the dashboard preview.';
 // Wording follows PAYMENTS_MODE so it never says "test" once real payments are on (or vice versa).
-const liveNote = () => paymentsMode() === "live"
-  ? '<b style="color:var(--fg)">Secure sign-in.</b> Your account and balances are real.'
-  : '<b style="color:var(--fg)">Early access.</b> Your account is real. Payments stay in test mode until launch.';
+// Public (search engines read it), so it describes the service, not its test settings.
+const liveNote = () => '<b style="color:var(--fg)">Secure sign-in.</b> Your account is real. Deposits are made in USDT (crypto).';
 
 const PREVIEW_RIBBON =
   "<b>Preview.</b> Sample deposits and members; every monthly return is the published record. Nothing here moves real money.";
@@ -89,11 +88,13 @@ export async function GET(req: Request, { params }: { params: Promise<{ page: st
         kyc,
         pay: {
           mode: paymentsMode(),
+          // Only allowed methods are offered; crypto (USDT) by default. allowed = shown, ready = usable now.
+          allowed: depositMethodsAllowed(),
           methods: {
-            jazzcash: !!jazzcashConfig(),
+            jazzcash: depositMethodsAllowed().includes("jazzcash") && !!jazzcashConfig(),
             easypaisa: false,
-            bank: paymentsMode() === "sandbox" || !!bank,
-            usdt: !!nowpaymentsConfig(),
+            bank: depositMethodsAllowed().includes("bank") && (paymentsMode() === "sandbox" || !!bank),
+            usdt: depositMethodsAllowed().includes("usdt") && !!nowpaymentsConfig(),
           },
         },
       };

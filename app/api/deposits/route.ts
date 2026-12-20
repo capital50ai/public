@@ -3,16 +3,16 @@ import { clientIp, fail, readJson } from "@/lib/request";
 import { accountFrozen, audit, ON_HOLD, withinLimit } from "@/lib/security";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-import { jazzcashConfig, nowpaymentsConfig, paymentsMode } from "@/lib/payments/config";
+import { depositMethodsAllowed, jazzcashConfig, nowpaymentsConfig, paymentsMode } from "@/lib/payments/config";
 import { jazzcashCheckout } from "@/lib/payments/jazzcash";
 import { nowpaymentsInvoice } from "@/lib/payments/nowpayments";
 import { bankAccount, bankReference, effectiveLabel, METHODS, providerReference, type Method } from "@/lib/payments/deposits";
 
 const SOON: Record<Method, string> = {
-  jazzcash: "JazzCash deposits open soon. Use bank transfer for now.",
-  easypaisa: "Easypaisa deposits open soon. Use bank transfer for now.",
-  bank: "Bank transfer isn't set up yet. Please try again later.",
-  usdt: "USDT deposits open soon. Use bank transfer for now.",
+  jazzcash: "JazzCash deposits aren't available. Deposit in USDT (crypto) instead.",
+  easypaisa: "Easypaisa deposits aren't available. Deposit in USDT (crypto) instead.",
+  bank: "Bank transfer isn't available. Deposit in USDT (crypto) instead.",
+  usdt: "Crypto deposits are being switched on. Please try again shortly.",
 };
 
 // Starts a deposit. The response says how to pay; nothing is credited until the payment is confirmed.
@@ -23,6 +23,7 @@ export async function POST(req: Request) {
   const body = await readJson(req);
   const method = body.method as Method;
   if (!METHODS.includes(method)) return fail("Choose how you'd like to pay.");
+  if (!depositMethodsAllowed().includes(method)) return fail(SOON[method], 409);
   const amount = Number(body.amount);
   if (!Number.isInteger(amount)) return fail("Enter a whole amount in rupees.");
   if (amount > 10_000_000) return fail("For deposits over Rs 10,000,000 please contact support.");
@@ -84,7 +85,7 @@ export async function POST(req: Request) {
     } catch (e) {
       console.error(e);
       await admin.rpc("close_deposit", { p_deposit: await idOf(admin, reference), p_status: "failed", p_actor: null, p_note: "Invoice could not be created" });
-      return fail("USDT payments are unavailable right now. Try again later or use bank transfer.", 502);
+      return fail("Crypto payments are unavailable right now. Please try again in a few minutes.", 502);
     }
   }
   return fail(SOON[method], 409);

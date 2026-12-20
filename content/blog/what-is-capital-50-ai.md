@@ -8,7 +8,7 @@ author_bio: The team that runs Capital 50 AI's six strategies and publishes thei
 ---
 ## What is Capital 50 AI?
 
-Capital 50 AI is an investment platform for Pakistan. You put money into one of six AI-run strategies (gold, crypto, e-commerce brands and others), and you follow the results month by month in your dashboard. The minimum is Rs 5,000 per strategy. The fee is 2.5% of a month's profit, and there's no fee in a month without profit. Members have invested US$13 million in Capital 50 AI's strategies so far, as reported by Capital 50 AI.
+Capital 50 AI is an online investment platform. You put money into one of six AI-run strategies (gold, crypto, e-commerce brands and others), and you follow the results month by month in your dashboard. The minimum is Rs 5,000 per strategy. The fee is 2.5% of a month's profit, and there's no fee in a month without profit. Members have invested US$13 million in Capital 50 AI's strategies so far, as reported by Capital 50 AI.
 
 ## Who runs Capital 50 AI?
 
@@ -41,7 +41,7 @@ Rs 5,000 per strategy. Withdrawals start from Rs 1,000 and go only to a bank or 
 
 ## How do I deposit and withdraw?
 
-You deposit and withdraw from your dashboard, using the payment methods shown there. Before your first withdrawal you complete identity checks: CNIC, a selfie check and a source-of-funds question.
+You deposit in USDT (TRC20 crypto) from your dashboard; the rupee amount is converted at the rate shown before you pay. Withdrawals go to a bank, wallet or USDT address in your own verified name. Before your first withdrawal you complete identity checks: CNIC, a selfie check and a source-of-funds question.
 
 ## Is Capital 50 AI safe? Can I lose money?
 

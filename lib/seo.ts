@@ -8,8 +8,9 @@ export const SITE_URL = (process.env.SITE_URL || "https://www.capital50ai.space"
 // repeat whatever is most consistent.
 export const FACTS = {
   summary:
-    "Investment platform for Pakistan. Members invest PKR (minimum Rs 5,000 per strategy) in one of six AI-run strategies and follow published monthly results. Fee: 2.5% of a month's positive profit; no profit, no fee. Results can be negative.",
-  what: "An investment platform for Pakistan: you choose one of six AI-run strategies and follow the published results month by month.",
+    "Online investment platform with six AI-run strategies and published monthly results. Deposits are made in USDT (crypto); minimum Rs 5,000 per strategy. Fee: 2.5% of a month's positive profit; no profit, no fee. Results can be negative.",
+  what: "An online investment platform: you choose one of six AI-run strategies and follow the published results month by month.",
+  deposits: "In USDT (TRC20 crypto) from your dashboard, converted at the rate shown before you pay. No deposit fee.",
   company: "Capital 50 AI, registered in Ecuador, registration no. 895897786.",
   invested: "US$13 million invested in Capital 50 AI's strategies, as reported by Capital 50 AI.",
   records: "Every strategy's monthly result is published, losing months included.",
@@ -23,16 +24,16 @@ export const FACTS = {
 const escHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 export function factsHtml(): string {
   const rows: [string, string][] = [["What it is", FACTS.what], ["Company", FACTS.company], ["Invested so far", FACTS.invested], ["Minimum", FACTS.minimum],
-    ["Fee", FACTS.fee], ["Strategies", FACTS.strategies], ["Records", FACTS.records], ["Withdrawals", FACTS.withdrawals], ["Risk", FACTS.risk]];
+    ["Deposits", FACTS.deposits], ["Fee", FACTS.fee], ["Strategies", FACTS.strategies], ["Records", FACTS.records], ["Withdrawals", FACTS.withdrawals], ["Risk", FACTS.risk]];
   return `<dl class="facts reveal">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${escHtml(v)}</dd></div>`).join("")}</dl>`;
 }
 
 const DESCRIPTION =
-  "Six AI investment strategies in one app, with every monthly result published, wins and losses. Start from Rs 5,000; a 2.5% fee on profit only. Results can be negative.";
+  "Six AI investment strategies in one app, with every monthly result published, wins and losses. Start from Rs 5,000, deposited in USDT (crypto); a 2.5% fee on profit only. Results can be negative.";
 
 const PAGES: Record<PageName, { title: string; path: string; index: boolean; description: string }> = {
   index: { title: "Capital 50 AI · Six AI strategies, every monthly result published", path: "/", index: true, description: DESCRIPTION },
-  auth: { title: "Log in or sign up · Capital 50 AI", path: "/auth.html", index: true, description: "Log in to Capital 50 AI or create an account with your Pakistani mobile number." },
+  auth: { title: "Log in or sign up · Capital 50 AI", path: "/auth.html", index: true, description: "Log in to Capital 50 AI or create your account in about two minutes." },
   dashboard: { title: "Capital 50 AI · Dashboard", path: "/dashboard.html", index: false, description: DESCRIPTION },
 };
 

@@ -51,9 +51,6 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .skip{position:absolute;left:8px;top:-48px;z-index:200;background:var(--fg);color:#fff;padding:8px 16px;border-radius:8px;text-decoration:none}
 .skip:focus{top:8px}
 
-/* demo banner */
-.demo-bar{position:relative;z-index:25;background:var(--warn-bg);border-bottom:1px solid #F0D9A8;color:var(--warn);font-size:14px;font-weight:500}
-.demo-bar .wrap{padding-block:8px;display:flex;gap:8px;align-items:center}
 
 /* header */
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(255,255,255,.9);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
@@ -201,7 +198,7 @@ section{padding-block:var(--s8);scroll-margin-top:72px}
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;border-radius:999px;padding:3px 10px;border:1px solid var(--line-2);color:var(--muted);background:#fff;white-space:nowrap}
 .pill i{width:6px;height:6px;border-radius:50%;background:var(--faint)}
 .pill.ok{color:var(--teal-text);border-color:rgba(0,163,179,.35);background:#EAF8FA}.pill.ok i{background:var(--teal)}
-.pill.demo{color:var(--warn);border-color:#F0D9A8;background:var(--warn-bg)}.pill.demo i{background:#D99A1E}
+.pill.warn{color:var(--warn);border-color:#F0D9A8;background:var(--warn-bg)}.pill.warn i{background:#D99A1E}
 .rec-empty{display:flex;gap:var(--s1);align-items:flex-start;padding:var(--s2);border-radius:var(--r-sm);background:var(--tint);font-size:14px;color:var(--muted)}
 .rec-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s1)}
 .rec-mini div{display:grid;gap:2px}
@@ -838,7 +835,6 @@ header .logo b,.login-link,header .btn-invest{white-space:nowrap}
 <div class="intro" aria-hidden="true"><div class="key"><span class="lg"></span></div></div>
 <canvas id="silk" aria-hidden="true"></canvas>
 <div class="page">
-<div class="demo-bar" id="demoBar" hidden role="note"><div class="wrap"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></svg><span><b>Demo data.</b> All figures on this page are made up for design testing and are not real results.</span></div></div>
 <header>
   <div class="wrap">
     <a class="logo" href="#top" aria-label="Capital 50 AI home"><span class="lg" role="img" aria-label="Capital 50 AI logo"></span><b>Capital 50 <i>AI</i></b></a>
@@ -990,7 +986,7 @@ header .logo b,.login-link,header .btn-invest{white-space:nowrap}
         <details><summary>Can I lose money?<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /> <path d="M12 17h.01" /></svg></summary><p>Yes. Any strategy can have losing months, and you can lose some or all of what you invest. Only invest money you can afford to lose.</p></details>
         <details><summary>Are past results a guide to the future?<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /> <path d="M12 17h.01" /></svg></summary><p>No. Published records show what happened before. They don't predict or promise what will happen next.</p></details>
         <details><summary>How much do I need to start?<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /> <path d="M12 17h.01" /></svg></summary><p>Rs 5,000.</p></details>
-        <details><summary>When can I deposit?<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /> <path d="M12 17h.01" /></svg></summary><p>Deposits are not open yet. Fees, deposit and withdrawal details, and how funds are held will be published before they open.</p></details>
+        <details><summary>How do I deposit?<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /> <path d="M12 17h.01" /></svg></summary><p>In USDT (TRC20 crypto), from your dashboard after you sign up. The rupee amount is converted at the rate shown before you pay, and it starts earning on the 1st of the next month. No fee on deposits.</p></details>
         <details><summary>Who is behind Capital 50 AI?<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /> <path d="M12 17h.01" /></svg></summary><p>Capital 50 AI is a company registered in Ecuador, registration no. 895897786. See Company & policies for what else is published.</p></details>
       </div>
     </div>
@@ -1041,16 +1037,11 @@ const REAL=__C50_REAL__;
 /* ===== Capital 50 AI — site script =====
    DATA RULES
    - Production shows only records you publish in RECORDS below (with their source). Nothing is invented.
-   - Demo mode (add #demo to the URL) fills strategies with made-up data, clearly labelled DEMO everywhere.
 */
 const $=id=>document.getElementById(id);
 const REDUCED=matchMedia("(prefers-reduced-motion:reduce)").matches;
 /* LITE = phones/tablets: drop per-frame paint effects, keep everything GPU-only */
 const LITE=matchMedia("(max-width:768px), (pointer:coarse)").matches;if(LITE)document.documentElement.classList.add("lite");
-/* DEMO is ON for this preview build so the design can be judged with numbers. Every figure is labelled DEMO.
-   Before launch: set DEMO_DEFAULT=false (or add #live to the URL to preview the real, empty-state site). */
-const DEMO_DEFAULT=false;
-const DEMO=/(^|[#&?])demo\b/i.test(location.hash+"&"+location.search)||(DEMO_DEFAULT&&!/(^|[#&?])live\b/i.test(location.hash+"&"+location.search));
 const MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const MIN_DEPOSIT=5000; // stated by Capital 50 AI
 document.documentElement.classList.add("js-reveal");
@@ -1077,17 +1068,6 @@ const BOTS=[
 const RECORDS={};
 if(typeof REAL!=="undefined"&&REAL.records){Object.entries(REAL.records).forEach(([id,months])=>{RECORDS[id]={status:"reported",source:"Capital 50 AI trading records (as reported by the company)",methodology:"Monthly return per strategy as reported by Capital 50 AI. Kitchen Money AI is the average of the five strategies, except May 2025.",basis:"gross",fees:"2.5% of profit",updated:"2026-10-19",months}})}
 const MTD=(typeof REAL!=="undefined"&&REAL.mtd)||null;
-
-/* ---------- demo data (labelled DEMO everywhere; never real results) ----------
-   Shapes follow the owner's description: Gold ~9–15%/month for 10 months then 25–30% with one 50% month (Dec 2025);
-   other strategies 30–40%/month; Kitchen Money = average of the five. */
-function demoMonths(fn){const out=[];let y=2024,m=9;for(let i=0;i<24;i++){out.push({ym:`${y}-${String(m+1).padStart(2,"0")}`,r:+fn(i,y,m).toFixed(1)});m++;if(m>11){m=0;y++}}return out}
-function seeded(seed){let s=seed;return()=>{s=(s*16807)%2147483647;return s/2147483647}}
-function demoRecord(months){return{status:"demo",source:"Made-up demo data",methodology:"Demo pattern for design review only",basis:"gross",fees:"Not applicable (demo)",updated:"2026-10-01",months}}
-if(DEMO){for(const k in RECORDS)delete RECORDS[k];const g=seeded(5);RECORDS.gold=demoRecord(demoMonths((i,y,m)=>y===2025&&m===11?50:i<10?9+g()*6:25+g()*5));
-  [["crypto",53],["ecom",37],["sat",41],["prompt",67]].forEach(([id,sd])=>{const r=seeded(sd);RECORDS[id]=demoRecord(demoMonths(()=>30+r()*10))});
-  const five=["gold","crypto","ecom","sat","prompt"];RECORDS.kitchen=demoRecord(RECORDS.gold.months.map((x,i)=>({ym:x.ym,r:+(five.reduce((a,id)=>a+RECORDS[id].months[i].r,0)/5).toFixed(1)})));
-  $("demoBar").hidden=false}
 
 /* ---------- calculations (pure, validated) ---------- */
 function stats(rec){
@@ -1118,8 +1098,8 @@ const rs=v=>(v<0?"−Rs ":"Rs ")+nf.format(Math.abs(Math.round(v)));
 const pct=(v,d=1)=>v==null||!isFinite(v)?"—":(v>0?"+":v<0?"−":"")+(Math.abs(v)>=1000?nf.format(Math.round(Math.abs(v))):Math.abs(v).toFixed(d))+"%";
 const ymLabel=ym=>{const [y,m]=ym.split("-");return MN[+m-1]+" "+y};
 const ymShort=ym=>{const [y,m]=ym.split("-");return MN[+m-1]+" "+y.slice(2)};
-const STATUS={reported:["From trading records","ok"],live:["Live account","ok"],verified:["Independently verified","ok"],backtested:["Backtested","demo"],simulated:["Simulated","demo"],demo:["Demo data","demo"]};
-const pill=b=>{const r=RECORDS[b.id];if(!r)return`<span class="pill"><i></i>Record not published</span>`;const [t,c]=STATUS[r.status]||["Unlabelled","demo"];return`<span class="pill ${c}"><i></i>${t}</span>`};
+const STATUS={reported:["From trading records","ok"],live:["Live account","ok"],verified:["Independently verified","ok"],backtested:["Backtested","warn"],simulated:["Simulated","warn"]};
+const pill=b=>{const r=RECORDS[b.id];if(!r)return`<span class="pill"><i></i>Record not published</span>`;const [t,c]=STATUS[r.status]||["Unlabelled","warn"];return`<span class="pill ${c}"><i></i>${t}</span>`};
 const icon=n=>ICONS[n]?`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`:"";
 
 /* ---------- silk ribbons: low-res canvas, 30fps, every scroll/swipe pushes a wave ---------- */
@@ -1337,7 +1317,7 @@ const NP="Not yet published";
 const POLICIES=[
   {id:"company",t:"Company identity",i:"building-2",ok:true,body:()=>`<div class="kv"><div><span>Name</span><b>Capital 50 AI</b></div><div><span>Country of registration</span><b>Ecuador</b></div><div><span>Registration number</span><b class="num">895897786</b></div><div><span>Registered address</span><b class="pend">${NP}</b></div><div><span>Public registry link</span><b class="pend">${NP}</b></div><div><span>Directors</span><b class="pend">${NP}</b></div></div><p class="note">Registration details as provided by the company.</p>`},
   {id:"contact",t:"Contact & support",i:"mail"},
-  {id:"how",t:"How the platform works",i:"layers",ok:true,body:()=>`<p class="muted">You choose a strategy, deposit from Rs 5,000, and follow results in your dashboard. Each strategy's page shows its published record, fees and method. Deposits are not open yet.</p>`},
+  {id:"how",t:"How the platform works",i:"layers",ok:true,body:()=>`<p class="muted">You choose a strategy, deposit from Rs 5,000, and follow results in your dashboard. Each strategy's page shows its published record, fees and method. Deposits are made in USDT (crypto) from your dashboard.</p>`},
   {id:"strategies",t:"How each strategy operates",i:"chart-line",ok:true,partial:true,body:()=>`<div class="kv">${BOTS.map(b=>`<div><span>${b.name}</span><b>${b.summary}</b></div>`).join("")}</div><p class="note">Detailed operating methods for each strategy are ${NP.toLowerCase()}.</p>`},
   {id:"fees",t:"Fees & charges",i:"receipt",ok:true,partial:true,body:()=>`<div class="kv"><div><span>Fee on profit</span><b>2.5% of profit</b></div><div><span>Other fees (deposit, withdrawal, conversion)</span><b class="pend">${NP}</b></div></div><p class="note">You pay the fee only on profit.</p>`},
   {id:"deposits",t:"Deposits, withdrawals & timing",i:"clock"},
@@ -1419,7 +1399,7 @@ function openDetails(id,per){if(per)DPER=per;else DPER="all";const b=BOTS.find(x
   openSheet(b.name,head+meta+body+`<p class="note" style="margin-top:24px">Past results do not predict future results. You can lose money.</p>`,{foot:{l:"Start from",v:rs(MIN_DEPOSIT),btn:"Invest in "+b.name,on:()=>startInvest(b.id)}})}
 
 /* ---------- invest flow ---------- */
-const METHODS=[{id:"jazz",name:"JazzCash",bg:"#C8102E",ic:"JC"},{id:"easy",name:"Easypaisa",bg:"#00A651",ic:"EP"},{id:"bank",name:"Bank transfer",bg:"#00798A",ic:"PKR"},{id:"usdt",name:"USDT (crypto)",bg:"#26A17B",ic:"₮"}];
+const METHODS=[{id:"usdt",name:"USDT (TRC20 crypto)",bg:"#26A17B",ic:"₮"}]; /* deposits are crypto only */
 const IV={step:0,bot:null,amt:MIN_DEPOSIT,method:null,ack:false};
 function startInvest(id){IV.bot=id||IV.bot;IV.step=id?1:0;ivRender()}
 function ivRender(){const b=BOTS.find(x=>x.id===IV.bot);
@@ -1436,15 +1416,15 @@ function ivRender(){const b=BOTS.find(x=>x.id===IV.bot);
       $("ivNote").className="note"+(ok?"":" err");$("ivNote").textContent=ok?"Minimum is "+rs(MIN_DEPOSIT)+".":"Enter at least "+rs(MIN_DEPOSIT)+".";$("sfV").textContent=rs(v);$("sfBtn").disabled=!ok;
       document.querySelectorAll("[data-ivamt]").forEach(c=>c.setAttribute("aria-pressed",+c.dataset.ivamt===v))});return}
   if(IV.step===2){const m=METHODS.find(x=>x.id===IV.method);openSheet("Invest",`<span class="eyebrow">Step 3 of 4 · ${rs(IV.amt)} in ${b.name}</span><h2 style="font-size:clamp(26px,7vw,36px);margin:8px 0 24px">Deposit method</h2>
-      <div class="iv-list">${METHODS.map(x=>`<button type="button" class="iv-opt" data-ivm="${x.id}" aria-pressed="${IV.method===x.id}"><span class="mic" style="background:${x.bg}">${x.ic}</span><span><h4>${x.name}</h4><span class="k">Processing time ${NP.toLowerCase()}</span></span></button>`).join("")}</div>
-      <p class="note">Available methods will be confirmed before deposits open.</p>`,
+      <div class="iv-list">${METHODS.map(x=>`<button type="button" class="iv-opt" data-ivm="${x.id}" aria-pressed="${IV.method===x.id}"><span class="mic" style="background:${x.bg}">${x.ic}</span><span><h4>${x.name}</h4><span class="k">Paid from your dashboard; added once the network confirms it</span></span></button>`).join("")}</div>
+      <p class="note">The rupee amount is converted to USDT at the rate shown before you pay.</p>`,
       {back:()=>{IV.step=1;ivRender()},prog:75,foot:{l:"Method",v:m?m.name:"None selected",btn:"Review",disabled:!m,on:()=>{IV.step=3;ivRender()}}});return}
   const m=METHODS.find(x=>x.id===IV.method);
   openSheet("Invest",`<span class="eyebrow">Step 4 of 4</span><h2 style="font-size:clamp(26px,7vw,36px);margin:8px 0 24px">Review</h2>
     <div class="sum-card"><div class="row"><span>Strategy</span><b>${b.name}</b></div><div class="row"><span>Deposit method</span><b>${m.name}</b></div><div class="row"><span>Fee</span><b>2.5% of profit</b></div><div class="row tot"><span>You invest</span><b class="num">${rs(IV.amt)}</b></div></div>
     <label class="ack" for="ivAck"><input type="checkbox" id="ivAck" ${IV.ack?"checked":""}><span>I understand I can lose some or all of this money, and that past results don't predict future results.</span></label>
-    <div class="notice">${icon("clock")}<span><b>Deposits aren't open yet.</b> Nothing will be charged. Payment details will appear here once deposits open and fees, custody and withdrawal terms are published.</span></div>`,
-    {back:()=>{IV.step=2;ivRender()},prog:100,foot:{l:"You invest",v:rs(IV.amt),btn:"Done",disabled:!IV.ack,on:closeSheet}});
+    <div class="notice">${icon("clock")}<span><b>Next: create your account.</b> It takes about 2 minutes. You then pay in USDT (TRC20) from your dashboard; nothing is charged before that.</span></div>`,
+    {back:()=>{IV.step=2;ivRender()},prog:100,foot:{l:"You invest",v:rs(IV.amt),btn:"Create account",disabled:!IV.ack,on:()=>{location.href="auth.html#signup"}}});
   $("ivAck").addEventListener("change",e=>{IV.ack=e.target.checked;$("sfBtn").disabled=!IV.ack})}
 
 /* ---------- canvas text: waves inside the word, short motion on first view only ---------- */
