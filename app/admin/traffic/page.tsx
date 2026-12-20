@@ -3,7 +3,7 @@ import { requireStaffPage } from "@/lib/staff";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { rs } from "@/lib/admin";
 import { SITE_URL } from "@/lib/seo";
-import { btn, Card, field, Stat, Title } from "../ui";
+import { Bars, btn, Card, field, Stat, Title } from "../ui";
 
 export const dynamic = "force-dynamic";
 
@@ -18,25 +18,6 @@ const pct = (a: number, b: number) => (b ? `${((a / b) * 100).toFixed(1)}%` : "â
 const nf = (n: number) => Number(n).toLocaleString("en-US");
 const dayLabel = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 const COUNTRY: Record<string, string> = { PK: "Pakistan", AE: "UAE", SA: "Saudi Arabia", GB: "United Kingdom", US: "United States", QA: "Qatar", CA: "Canada", OM: "Oman", KW: "Kuwait", DE: "Germany" };
-
-// One series, one hue, bars anchored to the baseline; the hover shows the exact value.
-function Bars({ rows, value, label }: { rows: T["daily"]; value: (r: T["daily"][number]) => number; label: string }) {
-  const max = Math.max(1, ...rows.map(value));
-  return (
-    <div>
-      <div className="flex h-36 items-end gap-[2px]" role="img" aria-label={`${label} per day`}>
-        {rows.map((r) => (
-          <div key={r.d} className="group relative flex h-full flex-1 items-end" title={`${dayLabel(r.d)}: ${nf(value(r))} ${label}`}>
-            <div className="w-full rounded-t-[4px] bg-[#3FD8E8] group-hover:bg-[#8FEAF3]" style={{ height: `${(value(r) / max) * 100}%`, minHeight: value(r) ? 2 : 0 }} />
-          </div>
-        ))}
-      </div>
-      <div className="mt-1 flex justify-between text-[11px] text-slate-500">
-        <span>{rows[0] && dayLabel(rows[0].d)}</span><span>max {nf(max)}</span><span>{rows.at(-1) && dayLabel(rows.at(-1)!.d)}</span>
-      </div>
-    </div>
-  );
-}
 
 function List({ title, rows, fmt = (k) => k }: { title: string; rows: Row[]; fmt?: (k: string) => string }) {
   const max = Math.max(1, ...rows.map((r) => r.n));

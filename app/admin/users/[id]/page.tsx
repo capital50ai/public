@@ -19,7 +19,7 @@ export default async function UserDetail({ params, searchParams }: {
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const a = createAdminClient();
   const { data: p } = await a.from("profiles")
-    .select("id, user_id, full_name, phone, email, city, referral_code, referred_by, created_at, frozen_at, frozen_reason, affiliate_blocked_at, leaderboard_opt_in")
+    .select("id, user_id, full_name, phone, email, city, referral_code, referred_by, created_at, frozen_at, frozen_reason, affiliate_blocked_at, leaderboard_opt_in, aff_fee_rate, aff_deposit_rate")
     .eq("user_id", id).maybeSingle();
   if (!p) notFound();
 
@@ -37,6 +37,12 @@ export default async function UserDetail({ params, searchParams }: {
     a.from("audit_log").select("action, actor_role, reason, at").eq("entity_id", id).order("at", { ascending: false }).limit(20),
     a.from("holdings").select("id, strategies(name)").eq("user_id", id).returns<{ id: string; strategies: { name: string } }[]>(),
   ]);
+  const { data: rateRows } = await a.from("app_settings").select("key, value").in("key", ["affiliate_fee_share_rate", "affiliate_deposit_rate"]);
+  const defaults = {
+    fee: Number(rateRows?.find((r) => r.key === "affiliate_fee_share_rate")?.value ?? 0.15),
+    dep: Number(rateRows?.find((r) => r.key === "affiliate_deposit_rate")?.value ?? 0),
+  };
+  const pctOf = (x: number) => `${+(Number(x) * 100).toFixed(2)}%`;
   const byHolding = new Map<string, number>();
   let aff = 0;
   const { data: all } = await a.from("ledger_entries").select("holding_id, amount").eq("user_id", id);
@@ -88,6 +94,23 @@ export default async function UserDetail({ params, searchParams }: {
           ) : <p className="text-sm text-slate-400">Owner or compliance can freeze accounts.</p>}
         </Card>
       </div>
+
+      <Card>
+        <h2 className="mb-1 font-semibold">IB commission (this affiliate only)</h2>
+        <p className="mb-3 text-sm text-slate-400">
+          Leave a box empty to use the company default from Settings (now {pctOf(defaults.fee)} fee share, {pctOf(defaults.dep)} on deposits).
+          Commission is paid by Capital 50 from its own money, never taken from members.
+        </p>
+        {staff.role === "owner" ? (
+          <form method="post" action={`/api/admin/users/${id}/rates`} className="grid gap-3 md:grid-cols-3">
+            <label className="text-xs text-slate-400">Share of the 2.5% profit fee (%)
+              <input name="fee" type="number" step="0.01" min="0" max="100" defaultValue={p.aff_fee_rate == null ? "" : +(p.aff_fee_rate * 100).toFixed(2)} placeholder={`default ${pctOf(defaults.fee)}`} className={`${field} mt-1 w-full`} /></label>
+            <label className="text-xs text-slate-400">Commission on each member deposit (%)
+              <input name="dep" type="number" step="0.01" min="0" max="100" defaultValue={p.aff_deposit_rate == null ? "" : +(p.aff_deposit_rate * 100).toFixed(2)} placeholder={`default ${pctOf(defaults.dep)}`} className={`${field} mt-1 w-full`} /></label>
+            <button className={`${btnGhost} self-end`}>Save IB rates</button>
+          </form>
+        ) : <p className="text-sm">Fee share {p.aff_fee_rate == null ? `default (${pctOf(defaults.fee)})` : pctOf(p.aff_fee_rate)} · deposits {p.aff_deposit_rate == null ? `default (${pctOf(defaults.dep)})` : pctOf(p.aff_deposit_rate)}</p>}
+      </Card>
 
       <Card>
         <h2 className="mb-3 font-semibold">Ledger (latest 60)</h2>

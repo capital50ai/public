@@ -41,3 +41,26 @@ export function Stat({ label, value, sub, warn }: { label: string; value: React.
     </div>
   );
 }
+
+const nf = (n: number) => Number(n).toLocaleString("en-US");
+const dayLabel = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+
+// One series, one hue, bars anchored to the baseline; hovering a bar shows the day and exact value.
+export function Bars<R extends { d: string }>({ rows, value, label, money }: { rows: R[]; value: (r: R) => number; label: string; money?: boolean }) {
+  const max = Math.max(1, ...rows.map(value));
+  const fmt = (n: number) => (money ? `Rs ${nf(Math.round(n))}` : nf(n));
+  return (
+    <div>
+      <div className="flex h-36 items-end gap-[2px]" role="img" aria-label={`${label} per day`}>
+        {rows.map((r) => (
+          <div key={r.d} className="group relative flex h-full flex-1 items-end" title={`${dayLabel(r.d)}: ${fmt(value(r))} ${money ? "" : label}`.trim()}>
+            <div className="w-full rounded-t-[4px] bg-[#3FD8E8] group-hover:bg-[#8FEAF3]" style={{ height: `${(value(r) / max) * 100}%`, minHeight: value(r) ? 2 : 0 }} />
+          </div>
+        ))}
+      </div>
+      <div className="mt-1 flex justify-between text-[11px] text-slate-500">
+        <span>{rows[0] && dayLabel(rows[0].d)}</span><span>max {fmt(Math.max(0, ...rows.map(value)))}</span><span>{rows.at(-1) && dayLabel(rows.at(-1)!.d)}</span>
+      </div>
+    </div>
+  );
+}

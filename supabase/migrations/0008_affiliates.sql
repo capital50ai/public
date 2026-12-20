@@ -8,6 +8,9 @@
 alter table public.profiles add column if not exists affiliate_blocked_at timestamptz;
 alter table public.profiles add column if not exists frozen_at timestamptz;
 alter table public.profiles add column if not exists frozen_reason text;
+-- Per-affiliate (IB) rates set by the owner; null = the company default from Settings.
+alter table public.profiles add column if not exists aff_fee_rate numeric(6,4) check (aff_fee_rate between 0 and 1);
+alter table public.profiles add column if not exists aff_deposit_rate numeric(6,4) check (aff_deposit_rate between 0 and 1);
 
 insert into public.app_settings (key, value) values
   ('affiliate_fee_share_rate', '0.15'),
@@ -17,6 +20,16 @@ on conflict (key) do nothing;
 create or replace function public.setting_num(p_key text, p_default numeric) returns numeric
 language sql stable security definer set search_path = public as $$
   select coalesce((select (value #>> '{}')::numeric from app_settings where key = p_key), p_default)
+$$;
+
+-- An affiliate's own rate if the owner set one, else the company default.
+create or replace function public.aff_fee_rate(p_user uuid) returns numeric
+language sql stable security definer set search_path = public as $$
+  select coalesce((select aff_fee_rate from profiles where user_id = p_user), setting_num('affiliate_fee_share_rate', 0.15))
+$$;
+create or replace function public.aff_dep_rate(p_user uuid) returns numeric
+language sql stable security definer set search_path = public as $$
+  select coalesce((select aff_deposit_rate from profiles where user_id = p_user), setting_num('affiliate_deposit_rate', 0))
 $$;
 
 -- ------------------------------------------------------------- invite codes
@@ -157,7 +170,7 @@ create or replace function public.affiliate_on_fee(p_member uuid, p_holding uuid
 language plpgsql security definer set search_path = public as $$
 declare
   v_aff  uuid := commission_affiliate(p_member);
-  v_rate numeric := setting_num('affiliate_fee_share_rate', 0.15);
+  v_rate numeric := aff_fee_rate(v_aff);
   v_amt  numeric := round(p_fee * v_rate, 2);
   v_id   uuid;
 begin
@@ -179,12 +192,13 @@ language plpgsql security definer set search_path = public as $$
 declare
   d      deposits%rowtype;
   v_aff  uuid;
-  v_rate numeric := setting_num('affiliate_deposit_rate', 0);
+  v_rate numeric;
 begin
-  if v_rate <= 0 then return; end if;
   select * into d from deposits where id = p_deposit;
   v_aff := commission_affiliate(d.user_id);
-  if v_aff is null or round(d.amount * v_rate, 2) <= 0 then return; end if;
+  if v_aff is null then return; end if;
+  v_rate := aff_dep_rate(v_aff);
+  if v_rate <= 0 or round(d.amount * v_rate, 2) <= 0 then return; end if;
   insert into affiliate_commissions (affiliate_id, member_id, kind, ym, base_amount, rate, commission_amount, source_id, idempotency_key)
   values (v_aff, d.user_id, 'deposit', p_effective_ym, d.amount, v_rate, round(d.amount * v_rate, 2), d.id::text, 'aff:dep:' || d.id)
   on conflict (idempotency_key) do nothing;
@@ -291,8 +305,8 @@ declare
   v_blocked boolean;
   v_last    date := (select max(ym) from month_closes);
   v_mtd     date := (select max(ym) from strategy_returns where status = 'mtd');
-  v_fee     numeric := setting_num('affiliate_fee_share_rate', 0.15);
-  v_dep     numeric := setting_num('affiliate_deposit_rate', 0);
+  v_fee     numeric := aff_fee_rate(p_user);
+  v_dep     numeric := aff_dep_rate(p_user);
   v_members jsonb;
   v_by      jsonb;
   v_total   numeric;
@@ -386,7 +400,7 @@ do $$ declare f text; begin
   foreach f in array array['setting_num(text,numeric)', 'set_referral_code(uuid,text)', 'commission_affiliate(uuid)', 'same_person(uuid,uuid)',
     'credit_commission(uuid)', 'affiliate_on_fee(uuid,uuid,date,numeric)', 'affiliate_on_deposit(uuid,date)', 'affiliate_settle_deposits(date)',
     'void_commission(uuid,uuid,text)', 'set_account_flag(uuid,uuid,text,boolean,text)', 'account_frozen(uuid)', 'affiliate_leaderboard(date)',
-    'affiliate_summary(uuid)', 'affiliate_board(uuid,text,date)'] loop
+    'affiliate_summary(uuid)', 'affiliate_board(uuid,text,date)', 'aff_fee_rate(uuid)', 'aff_dep_rate(uuid)'] loop
     execute format('revoke execute on function public.%s from public, anon, authenticated', f);
     execute format('grant execute on function public.%s to service_role', f);
   end loop;

@@ -27,11 +27,16 @@ export default async function Affiliates({ searchParams }: { searchParams: Promi
   ]);
   const board = ((boardData as Board | null) ?? []).slice(0, 20);
   const ids = [...new Set([...board.map((b) => b.user_id), ...(rows ?? []).flatMap((r) => [r.affiliate_id, r.member_id])])];
-  const { data: people } = ids.length ? await a.from("profiles").select("user_id, full_name, referral_code").in("user_id", ids) : { data: [] };
+  const { data: people } = ids.length ? await a.from("profiles").select("user_id, full_name, referral_code, aff_fee_rate, aff_deposit_rate").in("user_id", ids) : { data: [] };
   const name = (u: string) => people?.find((p) => p.user_id === u)?.full_name || "(no name)";
   const rate = (k: string) => Number(settings?.find((s) => s.key === k)?.value ?? 0);
   const sum = (st: string) => (totals ?? []).filter((t) => t.status === st).reduce((x, t) => x + Number(t.commission_amount), 0);
   const canVoid = staff.role !== "support";
+  const ibRates = (u: string) => {
+    const p = people?.find((x) => x.user_id === u) as { aff_fee_rate: number | null; aff_deposit_rate: number | null } | undefined;
+    if (!p || (p.aff_fee_rate == null && p.aff_deposit_rate == null)) return <span className="text-slate-500">default</span>;
+    return <span className="text-[#FFC75C]">custom: fee {p.aff_fee_rate == null ? "default" : `${+(p.aff_fee_rate * 100).toFixed(2)}%`} · deposit {p.aff_deposit_rate == null ? "default" : `${+(p.aff_deposit_rate * 100).toFixed(2)}%`}</span>;
+  };
 
   return (
     <div className="space-y-6">
@@ -48,12 +53,13 @@ export default async function Affiliates({ searchParams }: { searchParams: Promi
         <h2 className="mb-3 font-semibold">Top affiliates (all time)</h2>
         {!board.length ? <p className="text-sm text-slate-400">No commission credited yet.</p> : (
           <table className="w-full text-left text-sm">
-            <thead className="text-slate-400"><tr><th className="py-1">#</th><th>Affiliate</th><th>Shown publicly as</th><th>Members</th><th>Earned</th></tr></thead>
+            <thead className="text-slate-400"><tr><th className="py-1">#</th><th>Affiliate</th><th>Shown publicly as</th><th>IB rates</th><th>Members</th><th>Earned</th></tr></thead>
             <tbody>{board.map((b, i) => (
               <tr key={b.user_id} className="border-t border-white/5">
                 <td className="py-2">{i + 1}</td>
                 <td><Link className="text-[#3FD8E8] hover:underline" href={`/admin/users/${b.user_id}`}>{name(b.user_id)}</Link></td>
-                <td className="text-slate-400">{b.display_name}</td><td>{b.members}</td><td>{rs(b.commission)}</td>
+                <td className="text-slate-400">{b.display_name}</td>
+                <td className="text-xs">{ibRates(b.user_id)}</td><td>{b.members}</td><td>{rs(b.commission)}</td>
               </tr>))}</tbody>
           </table>
         )}

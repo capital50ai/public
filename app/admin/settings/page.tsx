@@ -43,8 +43,8 @@ export default async function Settings({ searchParams }: { searchParams: Promise
         </form>
         <form method="post" action="/api/admin/settings" className="mt-4 grid gap-3 md:grid-cols-3">
           <input type="hidden" name="key" value="affiliate_deposit_rate" />
-          <label className="text-sm md:col-span-2">Commission on each member deposit (%, 0 = off, max 10)
-            <input name="percent" type="number" step="0.01" min="0" max="10" required defaultValue={pct(num("affiliate_deposit_rate", 0))} className={`${field} mt-1 w-full`} />
+          <label className="text-sm md:col-span-2">Commission on each member deposit (%, 0 = off, up to 100)
+            <input name="percent" type="number" step="0.01" min="0" max="100" required defaultValue={pct(num("affiliate_deposit_rate", 0))} className={`${field} mt-1 w-full`} />
           </label>
           <button className={`${btn} self-end`}>Save deposit commission</button>
         </form>

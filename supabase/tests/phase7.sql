@@ -52,7 +52,7 @@ end $$;
 do $$ begin
   perform public.set_setting('00000000-0000-0000-0000-0000000000f1', 'affiliate_deposit_rate', '0.02');
   assert public.setting_num('affiliate_deposit_rate', 0) = 0.02, 'deposit rate set';
-  perform pg_temp.fails($q$select public.set_setting('00000000-0000-0000-0000-0000000000f1', 'affiliate_deposit_rate', '0.5')$q$, 'Deposit commission must be between%');
+  perform pg_temp.fails($q$select public.set_setting('00000000-0000-0000-0000-0000000000f1', 'affiliate_deposit_rate', '1.5')$q$, 'Deposit commission must be between%');
   perform pg_temp.fails($q$select public.set_setting('00000000-0000-0000-0000-0000000000f1', 'affiliate_fee_share_rate', '"abc"')$q$, 'Enter a number%');
   perform pg_temp.fails($q$select public.set_setting('00000000-0000-0000-0000-0000000000f2', 'affiliate_fee_share_rate', '0.2')$q$, 'Your role can''t do this%');
   perform pg_temp.fails($q$select public.set_setting('00000000-0000-0000-0000-0000000000f1', 'bank_account', '{"bank":"HBL","title":"Capital 50","iban":"PK12"}')$q$, 'Enter the bank, account title and a PK IBAN%');

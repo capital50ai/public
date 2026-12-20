@@ -324,7 +324,7 @@ begin
     begin v_num := (p_value #>> '{}')::numeric; exception when others then raise exception 'Enter a number'; end;
     if v_num is null then raise exception 'Enter a number'; end if;
     if p_key = 'affiliate_fee_share_rate' and (v_num < 0 or v_num > 1) then raise exception 'Fee share must be between 0%% and 100%% of the fee'; end if;
-    if p_key = 'affiliate_deposit_rate' and (v_num < 0 or v_num > 0.10) then raise exception 'Deposit commission must be between 0%% and 10%%'; end if;
+    if p_key = 'affiliate_deposit_rate' and (v_num < 0 or v_num > 1) then raise exception 'Deposit commission must be between 0%% and 100%%'; end if;
     if p_key = 'withdrawal_two_approvals_above' and (v_num < 0 or v_num > 100000000) then raise exception 'Enter an amount in rupees'; end if;
     p_value := to_jsonb(v_num);
   elsif p_key = 'bank_account' then

@@ -4,7 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { twilioConfig } from "@/lib/sms";
 import { cryptoSetupProblems, nowpaymentsConfig } from "@/lib/payments/config";
 import { monthLabel, rs, when } from "@/lib/admin";
-import { btnGhost, Card, Flash, Stat, Title } from "./ui";
+import { Bars, btnGhost, Card, Flash, Stat, Title } from "./ui";
 
 export const dynamic = "force-dynamic";
 
@@ -23,18 +23,32 @@ const ACTION: Record<string, string> = {
   "month.close": "Month closed", "affiliate.void": "Commission voided", "affiliate.code": "Invite code changed",
 };
 
+type Stats = {
+  deposits: { today: number; week: number; month: number; all: number; count_all: number; by_method: Record<string, number> };
+  withdrawals: { week: number; month: number; all: number };
+  people: { total: number; today: number; week: number; month: number; depositors: number; verified: number };
+  logins: { today: number; week: number; month: number };
+  visits: { today: number; week: number; month: number };
+  funnel: { visitors: number; signups: number; verified: number; depositors: number };
+  aum: { slug: string; name: string; value: number; investors: number }[];
+  daily: { d: string; deposits: number; signups: number; visitors: number; logins: number }[];
+};
+const pct = (n: number, of: number) => (of ? `${((n / of) * 100).toFixed(1)}%` : "—");
+
 export default async function AdminOverview({ searchParams }: { searchParams: Promise<{ done?: string; error?: string }> }) {
   const staff = await requireStaffPage();
   const { done, error } = await searchParams;
   const a = createAdminClient();
-  const [{ data, error: e }, { data: tData }, { data: activity }, { data: smsQueued }] = await Promise.all([
+  const [{ data, error: e }, { data: tData }, { data: activity }, { data: smsQueued }, { data: sData }] = await Promise.all([
     a.rpc("admin_overview"),
     a.rpc("admin_traffic", { p_days: 7 }),
     a.from("audit_log").select("action, actor_role, at, after")
       .or("action.like.deposit.%,action.like.withdrawal.%,action.like.kyc.%,action.eq.profile.create,action.eq.month.close,action.like.affiliate.%")
       .order("at", { ascending: false }).limit(12),
     a.rpc("sms_queued"),
+    a.rpc("admin_stats", { p_days: 30 }),
   ]);
+  const st = sData as Stats | null;
   const smsOn = !!twilioConfig();
   const cryptoProblems = cryptoSetupProblems();
   const np = nowpaymentsConfig();
@@ -48,6 +62,77 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
     <div className="space-y-6">
       <Title title="Overview" sub={`Signed in as ${staff.email} (${staff.role}).`} />
       <Flash done={done} error={error} />
+
+      <Card>
+        <p className="text-sm">
+          <b>Crypto deposits (USDT):</b>{" "}
+          {cryptoProblems.length ? <span className="text-[#FFC75C]">off: {cryptoProblems.join("; ")}. Fix it in Vercel → Settings → Environment Variables (Production), then redeploy.</span>
+            : <span className="text-[#4BE3C1]">on (live) · rate Rs {np?.rate} per USDT · {np && (np.feePct || np.feeFixed)
+                ? `Capital 50 covers NOWPayments' fee (${np.feePct}% + $${np.feeFixed})` : "investors pay NOWPayments' fee"}</span>}
+        </p>
+      </Card>
+
+      {st && (
+        <>
+          <h2 className="pt-2 text-sm font-semibold uppercase tracking-wide text-slate-400">Money</h2>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            <Stat label="Deposits today" value={rs(st.deposits.today)} sub={`7 days ${rs(st.deposits.week)}`} />
+            <Stat label="Deposits, 30 days" value={rs(st.deposits.month)} sub={`All time ${rs(st.deposits.all)} · ${st.deposits.count_all} deposits`} />
+            <Stat label="Withdrawn, 30 days" value={rs(st.withdrawals.month)} sub={`All time ${rs(st.withdrawals.all)}`} />
+            <Stat label="Net flow, 30 days" value={rs(st.deposits.month - st.withdrawals.month)} sub="deposits minus withdrawals" warn={st.deposits.month - st.withdrawals.month < 0} />
+          </div>
+
+          <h2 className="pt-2 text-sm font-semibold uppercase tracking-wide text-slate-400">People and traffic</h2>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            <Stat label="Investors" value={st.people.total.toLocaleString("en-US")} sub={`+${st.people.today} today · +${st.people.week} in 7 days`} />
+            <Stat label="Have deposited" value={st.people.depositors.toLocaleString("en-US")} sub={`${pct(st.people.depositors, st.people.total)} of investors · ${st.people.verified} verified`} />
+            <Stat label="Logged in" value={st.logins.today.toLocaleString("en-US")} sub={`today · ${st.logins.week} in 7 days · ${st.logins.month} in 30`} />
+            <Stat label="Site visitors" value={st.visits.today.toLocaleString("en-US")} sub={`today · ${st.visits.week} in 7 days · ${st.visits.month} in 30`} />
+          </div>
+
+          <Card>
+            <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="font-semibold">Conversion, last 30 days</h2>
+              <Link href="/admin/traffic" className="text-sm text-[#3FD8E8] hover:underline">By platform →</Link>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-4">
+              {[["Visitors", st.funnel.visitors, null], ["Signed up", st.funnel.signups, st.funnel.visitors], ["Verified identity", st.funnel.verified, st.funnel.signups], ["First deposit", st.funnel.depositors, st.funnel.signups]].map(([k, n, of]) => (
+                <div key={String(k)} className="rounded-xl bg-white/[.03] p-3">
+                  <p className="text-xs text-slate-400">{k}</p>
+                  <p className="text-xl font-semibold tabular-nums">{Number(n).toLocaleString("en-US")}</p>
+                  {of != null && <p className="text-xs text-slate-500">{pct(Number(n), Number(of))} of {k === "Signed up" ? "visitors" : "sign-ups"}</p>}
+                </div>
+              ))}
+            </div>
+          </Card>
+
+          <div className="grid gap-6 md:grid-cols-2">
+            <Card><h2 className="mb-3 font-semibold">Deposits per day (Rs)</h2><Bars rows={st.daily} value={(d) => d.deposits} label="deposited" money /></Card>
+            <Card><h2 className="mb-3 font-semibold">Sign-ups per day</h2><Bars rows={st.daily} value={(d) => d.signups} label="sign-ups" /></Card>
+            <Card><h2 className="mb-3 font-semibold">Site visitors per day</h2><Bars rows={st.daily} value={(d) => d.visitors} label="visitors" /></Card>
+            <Card><h2 className="mb-3 font-semibold">Investors logged in per day</h2><Bars rows={st.daily} value={(d) => d.logins} label="logged in" /></Card>
+          </div>
+
+          <Card>
+            <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="font-semibold">Invested by strategy</h2>
+              <Link href="/admin/strategies" className="text-sm text-[#3FD8E8] hover:underline">Daily P&amp;L →</Link>
+            </div>
+            <ul className="space-y-2 text-sm">
+              {st.aum.map((s) => {
+                const max = Math.max(1, ...st.aum.map((x) => Number(x.value)));
+                return (
+                  <li key={s.slug}>
+                    <div className="flex justify-between gap-2"><span>{s.name}</span><span className="tabular-nums text-slate-300">{rs(s.value)} · {s.investors} investors</span></div>
+                    <div className="mt-1 h-1.5 rounded bg-white/5"><div className="h-1.5 rounded bg-[#3FD8E8]/70" style={{ width: `${(Math.max(0, Number(s.value)) / max) * 100}%` }} /></div>
+                  </li>
+                );
+              })}
+            </ul>
+          </Card>
+          <h2 className="pt-2 text-sm font-semibold uppercase tracking-wide text-slate-400">Totals and queues</h2>
+        </>
+      )}
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label="Invested (all holdings)" value={rs(o.invested)} sub={`${o.investors} investors · ${o.verified} verified`} />
@@ -117,15 +202,6 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
           )}
         </Card>
       </div>
-
-      <Card>
-        <p className="text-sm">
-          <b>Crypto deposits (USDT):</b>{" "}
-          {cryptoProblems.length ? <span className="text-[#FFC75C]">off: {cryptoProblems.join("; ")}. Fix it in Vercel → Settings → Environment Variables (Production), then redeploy.</span>
-            : <span className="text-[#4BE3C1]">on (live) · rate Rs {np?.rate} per USDT · {np && (np.feePct || np.feeFixed)
-                ? `Capital 50 covers NOWPayments' fee (${np.feePct}% + $${np.feeFixed})` : "investors pay NOWPayments' fee"}</span>}
-        </p>
-      </Card>
 
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-3">
