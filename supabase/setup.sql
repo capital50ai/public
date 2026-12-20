@@ -2769,7 +2769,7 @@ Read next: [What is Capital 50 AI? Fees, strategies and risks](/blog/what-is-cap
    'published', now(), now()),
   ($md$what-is-capital-50-ai$md$, $md$What is Capital 50 AI? Fees, strategies and risks explained$md$, $md$What Is Capital 50 AI? Fees, Strategies & Risks Explained$md$, $md$Capital 50 AI lets you invest from Rs 5,000 in six AI strategies. Here's how it works, what it costs, who runs it and the risks, in plain words.$md$, $md$## What is Capital 50 AI?
 
-Capital 50 AI is an investment platform for Pakistan. You put money into one of six AI-run strategies (gold, crypto, e-commerce brands and others), and you follow the results month by month in your dashboard. The minimum is Rs 5,000 per strategy. The fee is 2.5% of a month's profit, and there's no fee in a month without profit. Members have invested US$13 million in Capital 50 AI's strategies so far, as reported by Capital 50 AI.
+Capital 50 AI is an online investment platform. You put money into one of six AI-run strategies (gold, crypto, e-commerce brands and others), and you follow the results month by month in your dashboard. The minimum is Rs 5,000 per strategy. The fee is 2.5% of a month's profit, and there's no fee in a month without profit. Members have invested US$13 million in Capital 50 AI's strategies so far, as reported by Capital 50 AI.
 
 ## Who runs Capital 50 AI?
 
@@ -2802,7 +2802,7 @@ Rs 5,000 per strategy. Withdrawals start from Rs 1,000 and go only to a bank or 
 
 ## How do I deposit and withdraw?
 
-You deposit and withdraw from your dashboard, using the payment methods shown there. Before your first withdrawal you complete identity checks: CNIC, a selfie check and a source-of-funds question.
+You deposit in USDT (TRC20 crypto) from your dashboard; the rupee amount is converted at the rate shown before you pay. Withdrawals go to a bank, wallet or USDT address in your own verified name. Before your first withdrawal you complete identity checks: CNIC, a selfie check and a source-of-funds question.
 
 ## Is Capital 50 AI safe? Can I lose money?
 
@@ -2822,6 +2822,16 @@ on conflict (slug) do update set
   author_name = excluded.author_name, author_bio = excluded.author_bio, status = excluded.status,
   published_at = coalesce(blog_posts.published_at, excluded.published_at), content_updated_at = excluded.content_updated_at
 where blog_posts.status = 'draft' and blog_posts.body like '%[OWNER%';
+
+
+-- ======================================================== 0015_crypto_deposits_copy.sql
+-- Capital 50 AI — wording update for the published "What is Capital 50 AI?" guide: online platform
+-- (not "for Pakistan") and crypto (USDT) deposits. Only replaces the old sentences, so other edits stay.
+update public.blog_posts
+   set body = replace(replace(body, 'Capital 50 AI is an investment platform for Pakistan. You put money', 'Capital 50 AI is an online investment platform. You put money'), 'You deposit and withdraw from your dashboard, using the payment methods shown there. Before', 'You deposit in USDT (TRC20 crypto) from your dashboard; the rupee amount is converted at the rate shown before you pay. Withdrawals go to a bank, wallet or USDT address in your own verified name. Before'),
+       content_updated_at = now()
+ where slug = 'what-is-capital-50-ai'
+   and (body like '%Capital 50 AI is an investment platform for Pakistan. You put money%' or body like '%You deposit and withdraw from your dashboard, using the payment methods shown there. Before%');
 
 
 -- ======================================================== demo_user.sql
