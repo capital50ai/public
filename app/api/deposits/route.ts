@@ -5,7 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { depositMethodsAllowed, jazzcashConfig, nowpaymentsConfig, paymentsMode } from "@/lib/payments/config";
 import { jazzcashCheckout } from "@/lib/payments/jazzcash";
-import { nowpaymentsInvoice } from "@/lib/payments/nowpayments";
+import { invoiceUsd, nowpaymentsInvoice } from "@/lib/payments/nowpayments";
 import { bankAccount, bankReference, effectiveLabel, METHODS, providerReference, type Method } from "@/lib/payments/deposits";
 
 const SOON: Record<Method, string> = {
@@ -69,17 +69,19 @@ export async function POST(req: Request) {
   }
 
   if (method === "usdt" && np) {
-    const usd = Math.round((amount / np.rate) * 100) / 100;
+    const usd = Math.round((amount / np.rate) * 100) / 100;          // fair value of the deposit
+    const invoice = invoiceUsd(usd, np.feePct, np.feeFixed);           // price asked, after covering NOWPayments' fee
+    const fees = { fee_pct: np.feePct, fee_fixed_usd: np.feeFixed };
     const reference = await insertWithReference(admin, providerReference, {
-      user_id: user.id, strategy_id: strategy.id, amount, method, mode, meta: { usd, rate: np.rate },
+      user_id: user.id, strategy_id: strategy.id, amount, method, mode, meta: { usd, usd_invoice: invoice, rate: np.rate, ...fees },
     });
     if (!reference) return fail("Couldn't start the deposit. Try again.", 500);
     try {
       const inv = await nowpaymentsInvoice({
-        mode, apiKey: np.apiKey, orderId: reference, usd, ipnUrl: `${origin}/api/webhooks/nowpayments`,
+        mode, apiKey: np.apiKey, orderId: reference, usd: invoice, ipnUrl: `${origin}/api/webhooks/nowpayments`,
         successUrl: `${origin}/dashboard.html#wallet`, cancelUrl: `${origin}/dashboard.html#wallet`,
       });
-      await admin.from("deposits").update({ meta: { usd, rate: np.rate, invoice_id: inv.id, invoice_url: inv.invoice_url } }).eq("reference", reference);
+      await admin.from("deposits").update({ meta: { usd, usd_invoice: invoice, rate: np.rate, ...fees, invoice_id: inv.id, invoice_url: inv.invoice_url } }).eq("reference", reference);
       await audit({ actorId: user.id, action: "deposit.start", entity: "deposits", entityId: reference, ip: clientIp(req), after: { amount, method, usd } });
       return Response.json({ kind: "redirect", url: inv.invoice_url });
     } catch (e) {

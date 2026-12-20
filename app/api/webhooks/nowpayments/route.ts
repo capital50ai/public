@@ -23,8 +23,10 @@ export async function POST(req: Request) {
   if (!dep || dep.method !== "usdt") { await log("ignored: unknown order"); return Response.json({ ok: true }); }
 
   const status = String(body.payment_status ?? "");
-  const meta = dep.meta as { usd?: number };
-  const priceOk = String(body.price_currency).toLowerCase() === "usd" && Math.abs(Number(body.price_amount) - Number(meta.usd)) < 0.005;
+  const meta = dep.meta as { usd?: number; usd_invoice?: number };
+  // the price we asked NOWPayments for (lower than the fair value when Capital 50 covers the fee)
+  const asked = Number(meta.usd_invoice ?? meta.usd);
+  const priceOk = String(body.price_currency).toLowerCase() === "usd" && Math.abs(Number(body.price_amount) - asked) < 0.005;
 
   if (status === "finished") {
     if (!priceOk) { await log("held: amount does not match the invoice"); return Response.json({ ok: true }); }

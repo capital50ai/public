@@ -22,6 +22,13 @@ export function nowpaymentsVerify(body: unknown, signature: string | null, secre
   return signature.length === expected.length && timingSafeEqual(Buffer.from(signature.toLowerCase()), Buffer.from(expected));
 }
 
+// The dollar price asked from NOWPayments. NOWPayments adds its fees on top for the payer (a percentage plus
+// a fixed network fee). To cover them, Capital 50 asks for less, so the investor pays about the fair amount
+// (rupees / rate) and Capital 50 receives the rest after fees. Never below $1.
+export function invoiceUsd(usd: number, feePct: number, feeFixed: number): number {
+  return Math.max(1, Math.round(((usd - feeFixed) / (1 + feePct / 100)) * 100) / 100);
+}
+
 export async function nowpaymentsInvoice(o: {
   mode: "sandbox" | "live"; apiKey: string; orderId: string; usd: number;
   ipnUrl: string; successUrl: string; cancelUrl: string;
